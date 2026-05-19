@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vaccine Schedule - ChotaSuraksha</title>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="schedule-page">
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <img src="../assests/round.png" alt="Logo" class="logo-img">
+        <span>ChotaSuraksha</span>
+      </div>
+      <div class="nav-links">
+        <a href="home.html"><i class="fas fa-home"></i> Home</a>
+        <a href="#" id="dashboardLink" style="display:none;"><i class="fas fa-dashboard"></i> Dashboard</a>
+        <a href="vaccine-schedule.html" class="active"><i class="fas fa-calendar-alt"></i> Schedule</a>
+        <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="help.html"><i class="fas fa-question-circle"></i> Help</a>
+        <a href="logout.html" class="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dashboard-wrapper">
+    <!-- Header Section -->
+    <div class="welcome-section schedule-hero">
+      <div class="welcome-content">
+        <h1>National Immunization Schedule 💉</h1>
+        <p>Recommended vaccination timeline for your child's healthy growth</p>
+      </div>
+    </div>
+
+    <!-- Schedule Section (features + card list) -->
+    
+
+    <div class="schedule-container">
+      <!-- Vaccine table (full width) -->
+      <div class="schedule-table-wrapper">
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>Age</th>
+              <th>Vaccine</th>
+              <th>Route</th>
+              <th>Remarks</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Important Notes -->
+    <div class="info-cards-grid">
+      <div class="info-card info-primary">
+        <div class="info-icon">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h3>Important</h3>
+        <p>Some vaccines must be given at specific ages. Consult your healthcare provider for any delays.</p>
+      </div>
+      <div class="info-card info-success">
+        <div class="info-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <h3>Complete Schedule</h3>
+        <p>Following the complete schedule ensures maximum protection for your child against preventable diseases.</p>
+      </div>
+      <div class="info-card info-warning">
+        <div class="info-icon">
+          <i class="fas fa-calendar-alt"></i>
+        </div>
+        <h3>Reminders</h3>
+        <p>Enable notifications to receive timely reminders for upcoming vaccinations.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 ChotaSuraksha. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const role = localStorage.getItem("role");
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    // Show dashboard link appropriate for the logged-in role
+    const dashboardLink = document.getElementById('dashboardLink');
+    if (dashboardLink) {
+      if (role === 'parent') {
+        dashboardLink.style.display = 'flex';
+        dashboardLink.href = 'parent-dashboard.html';
+      } else if (role === 'worker') {
+        dashboardLink.style.display = 'flex';
+        dashboardLink.href = 'anganwadi-dashboard.html';
+      }
+    }
+
+    const schedule = [
+      { age:"Birth", vaccine:"BCG, OPV-0, Hep-B1", route:"Oral / IM", remarks:"Must be given immediately", status:"critical" },
+      { age:"6 weeks", vaccine:"OPV-1, DPT-1, Hep-B2", route:"IM", remarks:"Primary dose", status:"important" },
+      { age:"10 weeks", vaccine:"OPV-2, DPT-2", route:"IM", remarks:"Booster", status:"normal" },
+      { age:"14 weeks", vaccine:"OPV-3, DPT-3", route:"IM", remarks:"Booster", status:"normal" },
+      { age:"9-12 months", vaccine:"Measles", route:"SC", remarks:"Important", status:"important" },
+      { age:"16-24 months", vaccine:"DPT-Booster, OPV-Booster", route:"IM", remarks:"Booster dose", status:"important" },
+      { age:"5-6 years", vaccine:"DPT", route:"IM", remarks:"School entry dose", status:"normal" },
+      { age:"10 years", vaccine:"TT", route:"IM", remarks:"Adolescent dose", status:"normal" },
+    ];
+
+    // Populate the schedule table
+    const table = document.getElementById('scheduleTable');
+    schedule.forEach((s) => {
+      const tr = document.createElement('tr');
+      tr.className = `schedule-${s.status}`;
+      const statusLabel = s.status === 'critical' ? 'Critical' : s.status === 'important' ? 'Important' : 'Normal';
+      tr.innerHTML = `
+        <td><strong>${s.age}</strong></td>
+        <td>${s.vaccine}</td>
+        <td>${s.route}</td>
+        <td>${s.remarks}</td>
+        <td><span class="pill ${s.status}">${statusLabel}</span></td>
+      `;
+      table.appendChild(tr);
+    });
+  </script>
+
+</body>
+</html>

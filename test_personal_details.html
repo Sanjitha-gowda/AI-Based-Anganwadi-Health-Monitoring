@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Personal Details Endpoint</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { padding: 10px 20px; background: #667eea; color: white; border: none; cursor: pointer; border-radius: 5px; }
+        #result { margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>Test Personal Details Update Endpoint</h1>
+    
+    <div>
+        <label>Token (JWT):</label><br>
+        <input type="text" id="token" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6IndvcmtlciIsImFuZ2Fud2FkaV9udW1iZXIiOiJDMTAwIn0.ByuLDQz3R1Ik-Y8ywCAi-3M3P4-R8u-X0Y5AJ5mj9V0" style="width: 100%; margin-top: 5px;">
+    </div>
+    
+    <div style="margin-top: 10px;">
+        <label>Child ID:</label><br>
+        <input type="number" id="childId" value="5" style="width: 100%; padding: 8px; margin-top: 5px;">
+    </div>
+    
+    <div style="margin-top: 10px;">
+        <label>Name:</label><br>
+        <input type="text" id="name" value="Updated Child Name" style="width: 100%; padding: 8px; margin-top: 5px;">
+    </div>
+    
+    <div style="margin-top: 10px;">
+        <label>DOB (YYYY-MM-DD):</label><br>
+        <input type="text" id="dob" value="2020-06-20" style="width: 100%; padding: 8px; margin-top: 5px;">
+    </div>
+    
+    <div style="margin-top: 10px;">
+        <label>Gender:</label><br>
+        <select id="gender" style="width: 100%; padding: 8px; margin-top: 5px;">
+            <option value="Male">Male</option>
+            <option value="Female" selected>Female</option>
+            <option value="Other">Other</option>
+        </select>
+    </div>
+    
+    <button onclick="testEndpoint()" style="margin-top: 20px;">Test Endpoint</button>
+    
+    <div id="result" style="display:none;"></div>
+    
+    <script>
+        async function testEndpoint() {
+            const token = document.getElementById("token").value;
+            const childId = document.getElementById("childId").value;
+            const name = document.getElementById("name").value;
+            const dob = document.getElementById("dob").value;
+            const gender = document.getElementById("gender").value;
+            
+            const resultDiv = document.getElementById("result");
+            resultDiv.style.display = "block";
+            resultDiv.textContent = "Sending request...";
+            
+            try {
+                const response = await fetch(`http://127.0.0.1:5000/workers/children/${childId}/personal-details`, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        dob: dob,
+                        gender: gender
+                    })
+                });
+                
+                const data = await response.json();
+                
+                resultDiv.textContent = `Status: ${response.status}\n\nResponse:\n${JSON.stringify(data, null, 2)}`;
+                
+                if (response.ok) {
+                    resultDiv.style.backgroundColor = "#d4edda";
+                } else {
+                    resultDiv.style.backgroundColor = "#f8d7da";
+                }
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.style.backgroundColor = "#f8d7da";
+            }
+        }
+    </script>
+</body>
+</html>

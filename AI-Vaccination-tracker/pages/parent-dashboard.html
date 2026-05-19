@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Parent Dashboard - ChotaSuraksha</title>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="parent-dashboard">
+
+  <!-- ✅ NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <img src="../assests/round.png" alt="Logo" class="logo-img">
+        <span>ChotaSuraksha</span>
+      </div>
+      <div class="nav-links">
+        <a href="home.html"><i class="fas fa-home"></i> Home</a>
+        <a href="parent-dashboard.html" class="active"><i class="fas fa-dashboard"></i> Dashboard</a>
+        <a href="vaccine-schedule.html"><i class="fas fa-calendar-alt"></i> Schedule</a>
+        <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="help.html"><i class="fas fa-question-circle"></i> Help</a>
+        <a href="logout.html" class="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ✅ MAIN DASHBOARD -->
+  <div class="dashboard-wrapper">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <div class="welcome-content">
+        <h1>Welcome Back! 👋</h1>
+        <p>Track your child's vaccination journey and health records</p>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="parent-stats" style="margin-top:18px;">
+      <div class="stat-card">
+        <h3 id="total-children">0</h3>
+        <p class="text-muted">Total Children</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="completed-vaccines">0</h3>
+        <p class="text-muted">Completed Vaccines</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="upcoming-vaccines">0</h3>
+        <p class="text-muted">Upcoming Vaccines</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="missed-vaccines">0</h3>
+        <p class="text-muted">Missed Vaccines</p>
+      </div>
+    </div>
+
+    <!-- Upcoming Vaccines Section -->
+    <div class="section-header">
+      <h2><i class="fas fa-syringe"></i> Upcoming Vaccines</h2>
+      <p>Vaccines scheduled for your children</p>
+    </div>
+
+    <div class="upcoming-vaccines-container" id="upcoming-vaccines-container">
+      <div class="loading-state">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Loading upcoming vaccines...</p>
+      </div>
+    </div>
+
+    
+
+    <!-- Children Section -->
+    <div class="section-header" style="margin-top: 50px;">
+      <h2><i class="fas fa-users"></i> Your Children</h2>
+      <p>View details and manage your children's health records</p>
+    </div>
+
+    <div class="children-grid" id="child-container">
+      <div class="loading-state">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Loading children data...</p>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="empty-state" style="display: none;">
+      <div class="empty-icon">
+        <i class="fas fa-baby"></i>
+      </div>
+      <h3>No Children Registered Yet</h3>
+      <p>Please contact your Anganwadi worker to register your child in the system</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 ChotaSuraksha. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+
+    if (!token || role !== "parent") {
+      window.location.href = "login.html";
+    }
+
+    // helper to escape single quotes in vaccine name inserted into onclick
+    function escapeHtml(str){
+      if(!str) return '';
+      return String(str).replace(/'/g, "\\'");
+    }
+
+    async function sendReminder(childId, vaccineName){
+      if(!confirm('Send a reminder to the parent for "' + vaccineName + '"?')) return;
+      try{
+        const res = await fetch('http://127.0.0.1:5000/notifications/send-reminders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ child_id: childId, vaccine_name: vaccineName, dry_run: true })
+        });
+        const data = await res.json();
+        if(data && data.success){
+          alert('Reminder queued (dry-run). Check console for details.');
+          console.log('sendReminder result:', data);
+        } else {
+          alert('Failed to send reminder — see console for details');
+          console.error('sendReminder failed', data);
+        }
+      }catch(err){
+        console.error('sendReminder error', err);
+        alert('Error sending reminder — check console');
+      }
+    }
+
+    async function loadChildren() {
+      const container = document.getElementById("child-container");
+      const emptyState = document.getElementById("empty-state");
+      const upcomingContainer = document.getElementById("upcoming-vaccines-container");
+
+      try {
+        const res = await fetch("http://127.0.0.1:5000/parents/children", {
+          headers: { 
+            "Authorization": "Bearer " + token
+          }
+        });
+
+        const data = await res.json();
+        container.innerHTML = "";
+        upcomingContainer.innerHTML = "";
+        // --- UPDATE DASHBOARD COUNTS ---
+let total = data.children.length;
+let completed = 0;
+let upcoming = 0;
+let missed = 0;
+
+data.children.forEach(child => {
+    completed += child.completed_count || 0;
+    upcoming += child.upcoming_count || 0;
+    missed += child.missed_count || 0;
+});
+
+updateStats(total, completed, upcoming, missed);
+
+
+        if (!data.success || !data.children || data.children.length === 0) {
+          container.style.display = "none";
+          emptyState.style.display = "block";
+          upcomingContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <i class="fas fa-syringe"></i>
+              </div>
+              <h3>No Upcoming Vaccines</h3>
+              <p>No vaccines scheduled at the moment</p>
+            </div>
+          `;
+          return;
+        }
+
+        emptyState.style.display = "none";
+        container.style.display = "grid";
+
+        // Load upcoming vaccines
+        loadUpcomingVaccines(data.children);
+
+        // Load children cards
+        data.children.forEach(child => {
+          const card = createChildCard(child);
+          container.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error("Error loading children:", error);
+        container.innerHTML = `
+          <div class="error-state">
+            <i class="fas fa-exclamation-circle"></i>
+            <p>Failed to load children data. Please try again.</p>
+          </div>
+        `;
+      }
+    }
+
+    async function loadUpcomingVaccines(children) {
+      const upcomingContainer = document.getElementById("upcoming-vaccines-container");
+      const upcomingVaccines = [];
+
+      // Fetch real vaccination data from backend for each child
+      for (const child of children) {
+        try {
+          const res = await fetch(`http://127.0.0.1:5000/parents/children/${child.id}`, {
+            headers: { 
+              "Authorization": "Bearer " + token
+            }
+          });
+          const data = await res.json();
+          
+          if (data.success && data.child.upcoming) {
+            data.child.upcoming.forEach(vaccine => {
+              upcomingVaccines.push({
+                name: vaccine.vaccine_name,
+                dueDate: vaccine.due_date,
+                childName: child.name,
+                childId: child.id,
+                status: vaccine.status,
+                daysUntil: vaccine.days_until
+              });
+            });
+          }
+        } catch (error) {
+          console.error(`Error loading vaccines for child ${child.id}:`, error);
+        }
+      }
+
+      if (upcomingVaccines.length === 0) {
+        upcomingContainer.innerHTML = `
+          <div class="empty-state" style="display: block;">
+            <div class="empty-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>All Caught Up!</h3>
+            <p>No upcoming vaccines scheduled. Great job keeping up with vaccinations!</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Sort by date
+      upcomingVaccines.sort((a, b) => {
+        const dateA = new Date(a.dueDate);
+        const dateB = new Date(b.dueDate);
+        return dateA - dateB;
+      });
+
+      upcomingContainer.innerHTML = "";
+      upcomingVaccines.forEach(vaccine => {
+        const item = document.createElement("div");
+        const daysUntil = vaccine.daysUntil !== null && vaccine.daysUntil !== undefined 
+          ? vaccine.daysUntil 
+          : getDaysUntil(vaccine.dueDate);
+        const isUrgent = daysUntil !== null && daysUntil <= 7 && daysUntil > 0;
+        const isOverdue = vaccine.status === 'overdue' || (daysUntil !== null && daysUntil < 0);
+        
+        // Determine item class
+        if (isOverdue) {
+          item.className = "vaccine-item overdue";
+        } else if (isUrgent) {
+          item.className = "vaccine-item urgent";
+        } else {
+          item.className = "vaccine-item";
+        }
+        
+        // Format days text
+        let daysText = '';
+        let statusText = '';
+        let statusClass = '';
+        if (daysUntil !== null && daysUntil > 0) {
+          daysText = `${daysUntil} day${daysUntil !== 1 ? 's' : ''} remaining`;
+          statusText = isUrgent ? 'Urgent' : 'Pending';
+          statusClass = isUrgent ? 'urgent' : 'pending';
+        } else if (isOverdue) {
+          daysText = 'Overdue';
+          statusText = 'Overdue';
+          statusClass = 'overdue';
+        } else {
+          daysText = 'Scheduled';
+          statusText = 'Pending';
+          statusClass = 'pending';
+        }
+        
+        item.innerHTML = `
+          <div class="vaccine-left">
+            <div class="vaccine-icon">
+              <i class="fas fa-syringe"></i>
+            </div>
+            <div class="vaccine-content">
+              <div class="vaccine-name">${vaccine.name}</div>
+              <div class="vaccine-meta">
+                <span><i class="fas fa-baby"></i> ${vaccine.childName}</span>
+                <span><i class="fas fa-calendar"></i> ${formatDate(vaccine.dueDate)}</span>
+                <span><i class="fas fa-clock"></i> ${daysText}</span>
+              </div>
+            </div>
+          </div>
+          <div class="vaccine-right" style="display:flex;align-items:center;gap:12px">
+            <div class="vaccine-status ${statusClass}">${statusText}</div>
+            <div class="vaccine-actions">
+              <button class="btn btn-ghost" onclick="viewChild(${vaccine.childId})"><i class="fas fa-eye"></i> Details</button>
+            
+            </div>
+          </div>
+        `;
+
+        // allow clicking the card to go to child view
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', (ev)=>{
+          // if an action button was clicked, don't navigate
+          if (ev.target.closest('.vaccine-actions')) return;
+          viewChild(vaccine.childId);
+        });
+
+        upcomingContainer.appendChild(item);
+      });
+    }
+
+
+    function calculateAgeInMonths(dob) {
+      if (!dob) return 0;
+      const birthDate = new Date(dob);
+      const today = new Date();
+      let months = (today.getFullYear() - birthDate.getFullYear()) * 12;
+      months -= birthDate.getMonth();
+      months += today.getMonth();
+      return months;
+    }
+
+    function getDaysUntil(date) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const dueDate = new Date(date);
+      dueDate.setHours(0, 0, 0, 0);
+      const diffTime = dueDate - today;
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('en-GB', { 
+        day: 'numeric', 
+        month: 'short', 
+        year: 'numeric' 
+      });
+    }
+
+    function createChildCard(child) {
+      const card = document.createElement("div");
+      card.className = "child-card";
+      
+      const dob = child.dob ? new Date(child.dob).toLocaleDateString('en-GB', { 
+        day: 'numeric', 
+        month: 'short', 
+        year: 'numeric' 
+      }) : "Not specified";
+      
+      const age = child.dob ? calculateAge(child.dob) : "N/A";
+      const nextVaccine = child.next_vaccine || "Not scheduled";
+      
+      card.innerHTML = `
+        <div class="child-card-header">
+          <div class="child-avatar">
+            <i class="fas fa-baby"></i>
+          </div>
+          <div class="child-info">
+            <h3>${child.name || "Unnamed"}</h3>
+            <p class="child-age">${age} old</p>
+          </div>
+        </div>
+        <div class="child-card-body">
+          <div class="info-row">
+            <i class="fas fa-birthday-cake"></i>
+            <div>
+              <span class="label">Date of Birth</span>
+              <span class="value">${dob}</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <i class="fas fa-syringe"></i>
+            <div>
+              <span class="label">Next Vaccine</span>
+              <span class="value">${nextVaccine}</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <i class="fas fa-chart-line"></i>
+            <div>
+              <span class="label">Growth Status</span>
+              <span class="value">View Growth Chart</span>
+            </div>
+          </div>
+        </div>
+        <div class="child-card-footer">
+          <button onclick="viewGrowth(${child.id})" class="btn btn-outline">
+            <i class="fas fa-chart-line"></i> Growth
+          </button>
+          <button onclick="viewChild(${child.id})" class="btn btn-primary">
+            <i class="fas fa-eye"></i> Details
+          </button>
+        </div>
+      `;
+      
+      return card;
+    }
+
+    function calculateAge(dob) {
+      const birthDate = new Date(dob);
+      const today = new Date();
+      let years = today.getFullYear() - birthDate.getFullYear();
+      let months = today.getMonth() - birthDate.getMonth();
+      
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      
+      if (years > 0) {
+        return `${years} year${years > 1 ? 's' : ''}`;
+      } else {
+        return `${months} month${months !== 1 ? 's' : ''}`;
+      }
+    }
+
+    function updateStats(total, completed, upcoming, missed) {
+      document.getElementById("total-children").textContent = total;
+      document.getElementById("completed-vaccines").textContent = completed;
+      document.getElementById("upcoming-vaccines").textContent = upcoming;
+      document.getElementById("missed-vaccines").textContent = missed;
+    }
+
+    function viewChild(cid) {
+      localStorage.setItem("child_id", cid);
+      window.location.href = "child-details.html";
+    }
+
+    function viewGrowth(cid) {
+      localStorage.setItem("child_id", cid);
+      window.location.href = "growth-chart.html";
+    }
+
+    loadChildren();
+  </script>
+
+</body>
+</html>

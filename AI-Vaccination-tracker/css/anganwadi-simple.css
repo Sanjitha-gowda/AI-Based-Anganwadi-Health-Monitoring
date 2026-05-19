@@ -1,0 +1,83 @@
+/* Simple, clean styles for Anganwadi dashboard
+   This file intentionally keeps styles minimal and overrides the heavier dashboard theme.
+*/
+
+/* Improved contrast and typography for the Anganwadi dashboard */
+
+:root {
+  /* Pastel-aligned Anganwadi variables */
+  --as-primary: #0f172a; /* readable dark text */
+  --as-muted: #475569;   /* muted slate */
+  --as-accent: #8b5cf6;  /* pastel violet accent */
+  --as-card: #fbf8ff;
+  --as-border: #ece7ff;
+  --as-shadow: 0 10px 24px rgba(15,23,42,0.06);
+}
+
+body { background: #fbfbff; color: var(--as-primary); font-size: 16px; line-height:1.5; }
+.dashboard-wrapper { max-width: 1100px; margin: 22px auto; padding: 16px; }
+
+.navbar { background: var(--as-card); box-shadow: none; border-bottom: 1px solid var(--as-border); height:56px }
+.nav-links a { color: var(--as-muted); padding: 8px 12px; }
+.nav-links a.active { color: var(--as-primary); font-weight:800 }
+
+.welcome-section { background: var(--as-card); color: var(--as-primary); border-radius: 12px; padding: 18px; box-shadow: var(--as-shadow); display:flex; gap:16px; align-items:center; }
+.welcome-content h1{ font-size:24px; margin:0; font-weight:900 }
+.welcome-content p{ margin:0; color:var(--as-muted); font-size:15px }
+.quick-action-btn{ background:var(--as-accent); color:#fff; padding:10px 14px; border-radius:10px; font-weight:800 }
+
+.stats-grid { display:flex; gap:14px; margin:16px 0 18px 0; }
+.stat-card{ background:var(--as-card); border:1px solid var(--as-border); padding:14px; border-radius:12px; flex:1; display:flex; gap:12px; align-items:center }
+.stat-icon{ width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff }
+.stat-content h3{ margin:0; font-size:20px; color:var(--as-primary); font-weight:900 }
+.stat-content p{ margin:0; color:var(--as-muted); font-size:13px }
+
+.filter-section { background: transparent; padding: 0; margin:0 0 12px 0; display:flex; justify-content:space-between; align-items:center; gap:12px }
+.search-box { flex:1 }
+.search-box input{ padding:10px 14px; border:1px solid var(--as-border); border-radius:12px }
+.filter-buttons { display:flex; gap:8px }
+.filter-btn{ padding:8px 12px; border-radius:8px; border:1px solid var(--as-border); background:var(--as-card); color:var(--as-primary); font-weight:800 }
+
+.children-table-wrapper{ background:var(--as-card); box-shadow: var(--as-shadow); border-radius:12px; margin-bottom:18px; padding:12px }
+.children-table { width:100%; border-collapse:collapse; font-size:15px; }
+.children-table thead th{ text-align:left; padding:14px 12px; font-weight:800; color:var(--as-primary); border-bottom:2px solid var(--as-border) }
+.children-table td{ padding:12px 12px; border-bottom:1px solid var(--as-border); vertical-align:middle; color:var(--as-primary) }
+.child-name{ font-weight:800; display:block; font-size:15px }
+.child-meta{ color:var(--as-primary); font-size:13px }
+.status-pill{ padding:6px 12px; border-radius:999px; background:var(--card-bg); color:var(--as-primary); font-weight:800 }
+.status-pill.status-success{ background:#e6f9f0; color:#047857 }
+.status-pill.status-warning{ background:#fff7ed; color:#92400e }
+.status-pill.status-danger{ background:#fff1f2; color:#991b1b }
+
+.table-actions{ display:flex; gap:8px; justify-content:flex-end }
+.icon-btn{ border:1px solid var(--as-border); background:#fff; padding:8px; border-radius:10px; color:var(--as-primary) }
+.btn-small{ padding:6px 10px }
+
+/* Focus outlines */
+.children-table td:focus, .children-table td:focus-within { outline: 3px solid rgba(37,99,235,0.12); outline-offset: 2px; }
+
+@media (max-width:800px){
+  .stats-grid{ flex-direction:column }
+  .filter-section{ flex-direction:column; align-items:stretch }
+  .children-table thead{ display:none }
+  .children-table, .children-table tbody, .children-table tr, .children-table td{ display:block; width:100% }
+  .children-table tr{ margin-bottom:10px; border:1px solid var(--as-border); border-radius:10px; padding:10px }
+  .children-table td{ border:none; padding:8px 10px }
+  .table-actions{ justify-content:flex-start }
+}
+
+/* Small utility to keep the main content within the centered wrapper */
+.dashboard-wrapper { padding-left: 16px; padding-right: 16px; }
+
+.children-table,
+.children-table * {
+  color: #000 !important;
+}
+
+/* Override status pills too */
+.status-pill,
+.status-pill.status-success,
+.status-pill.status-warning,
+.status-pill.status-danger {
+  color: #000 !important;
+}

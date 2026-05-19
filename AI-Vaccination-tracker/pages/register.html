@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChotaSuraksha - Register</title>
+
+  <link rel="stylesheet" href="../css/login.css" />
+</head>
+
+<body>
+
+  <div class="login-container" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:28px;">
+
+    <!-- Branding -->
+    <div class="login-brand">
+      <img src="../assests/round.png" class="brand-logo" />
+      <h1>ChotaSuraksha</h1>
+    </div>
+
+    <!-- Register Box -->
+    <div class="login-box">
+      <h2>Create Account</h2>
+
+      <div class="form-group">
+        <label for="role">Register as</label>
+        <select id="role" class="login-select" onchange="onRoleChangeRegister()">
+          <option value="parent">Parent</option>
+          <option value="worker">Anganwadi Worker</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Full Name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Email" required />
+      </div>
+
+      <div id="phone_group" class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" placeholder="Phone Number (for SMS notifications)" />
+      </div>
+
+      <div id="anganwadi_group" class="form-group" style="display:none;">
+        <label for="anganwadi_number">Anganwadi Number</label>
+        <input type="text" id="anganwadi_number" placeholder="Anganwadi Number (for workers)" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Password" required />
+      </div>
+
+      <div class="form-group">
+        <button class="btn-primary" onclick="registerUser()">REGISTER</button>
+      </div>
+
+      <p style="text-align:center;margin-top:6px;">Already have an account?
+        <a href="login.html">Login Now</a>
+      </p>
+    </div>
+
+  </div>
+
+<script>
+// Toggle phone / anganwadi fields based on selected role
+function onRoleChangeRegister(){
+  const role = document.getElementById('role').value;
+  const phoneGroup = document.getElementById('phone_group');
+  const anganwadiGroup = document.getElementById('anganwadi_group');
+  if(role === 'worker'){
+    phoneGroup.style.display = 'none';
+    anganwadiGroup.style.display = 'block';
+    document.getElementById('anganwadi_number').focus();
+  } else {
+    phoneGroup.style.display = 'block';
+    anganwadiGroup.style.display = 'none';
+    document.getElementById('phone').focus();
+  }
+}
+
+async function registerUser() {
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const anganwadi_number = document.getElementById("anganwadi_number").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const role = document.getElementById("role").value;
+
+  // Basic validation
+  if(!name || !email || !password){
+    alert("Please fill all required fields!");
+    return;
+  }
+
+  if(role === 'worker' && !anganwadi_number){
+    alert('Please enter your Anganwadi Number');
+    return;
+  }
+
+  if(role !== 'worker' && !phone){
+    alert('Please enter your phone number');
+    return;
+  }
+
+  try {
+    const payload = { name, email, password, role };
+    if(role === 'worker') payload.anganwadi_number = anganwadi_number || null;
+    else payload.phone = phone || null;
+
+    const res = await fetch("http://127.0.0.1:5000/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    console.log("Response:", data);
+
+    if (data.success) {
+      alert("✅ Registered Successfully!");
+
+      // Store minimal data to auto-login
+      localStorage.setItem("email", email);
+      localStorage.setItem("role", role);
+
+      window.location.href = "home.html";
+    } else {
+      alert("❌ " + (data.message || "Registration failed"));
+    }
+
+  } catch (error) {
+    console.log(error);
+    alert("❌ Cannot connect to backend. Make sure the backend server is running on http://127.0.0.1:5000");
+  }
+}
+</script>
+
+</body>
+</html>

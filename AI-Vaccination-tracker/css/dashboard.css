@@ -1,0 +1,805 @@
+/* Dashboard stylesheet - full-bleed and matching home page colors */
+
+:root{
+  /* Soft pastel palette */
+  --bg-start: #f6f2ff;   /* pastel lavender */
+  --bg-end: #f0fbff;     /* pale aqua */
+  --page-bg: #fbfbff;    /* very light page background */
+  --accent: #8b5cf6;     /* soft violet primary */
+  --accent-2: #7dd3fc;   /* soft sky accent */
+  --accent-light: #cfc3ff;
+  --accent-dark: #6b46c1;
+  --muted: #475569;      /* muted slate for text */
+  --text: #0f172a;       /* readable dark text */
+  --card-bg: #fbf8ff;    /* subtle card background */
+  --nav-border: #ece7ff; /* soft border */
+  --white: #ffffff;
+  --success: #86efac;
+  --success-dark: #10b981;
+  --warning: #fde68a;
+  --danger: #fecaca;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background: var(--page-bg);
+  color:var(--text);
+}
+
+/* Navbar (full-bleed) */
+.navbar{background:var(--white);border-bottom:1px solid var(--nav-border);padding:12px 16px}
+.nav-container{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 8px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--accent)}
+.logo-img{width:36px;height:36px;border-radius:8px}
+.nav-links{display:flex;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;margin-left:18px;font-weight:600;display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:2px solid transparent;box-sizing:border-box}
+.nav-links a:hover{color:var(--accent)}
+.nav-links a i{display:inline-block;width:18px;text-align:center}
+.nav-links a.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* Wrapper: full width edge-to-edge */
+.dashboard-wrapper{width:100%;margin:0;padding:12px}
+
+/* Welcome area (uses home hero gradient) */
+.welcome-section{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px;border-radius:6px;background:linear-gradient(135deg,var(--bg-start),var(--bg-end));color:var(--muted)}
+.welcome-content h1{margin:0;font-size:20px;color:var(--accent)}
+.welcome-content p{margin:4px 0 0 0;opacity:0.95}
+.quick-actions .quick-action-btn{background:var(--accent);color:var(--white);padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(15,23,42,0.08)}
+
+/* Ensure quick-actions is visible on small screens */
+.welcome-section .quick-actions{margin-left:auto}
+@media (max-width:600px){
+  .welcome-section .quick-actions{width:100%;margin-top:10px}
+  .quick-actions .quick-action-btn{width:100%;justify-content:center}
+}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px;align-items:stretch}
+.stat-card{background:var(--card-bg);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.06);display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:72px}
+.stat-card h3{margin:0;font-size:20px;color:var(--accent)}
+.stat-card p{margin:0;color:var(--muted);font-size:13px}
+
+/* Filters and search */
+.children-list{margin-top:22px}
+.section-header h2{margin:0 0 8px 0}
+.filter-section{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.filter-buttons{display:flex;gap:8px}
+#search-input{flex:1;padding:10px 12px;border-radius:8px;border:1px solid var(--nav-border);background:var(--white)}
+.filter-btn{background:var(--card-bg);border:1px solid var(--nav-border);padding:8px 12px;border-radius:8px;cursor:pointer}
+.filter-btn.active{background:var(--accent);color:var(--white);border-color:var(--accent)}
+
+/* Children table: full width with horizontal scroll when needed */
+.children-table-wrapper{width:100%;overflow-x:auto}
+.children-table{width:100%;min-width:600px;border-collapse:collapse;background:var(--white);border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+.children-table thead th{background:var(--accent);text-align:left;padding:12px 14px;font-weight:700;color:var(--white);font-size:13px}
+.children-table tbody td{padding:10px 14px;border-top:1px solid var(--card-bg);vertical-align:middle}
+.child-cell .child-name{display:block;font-weight:700}
+.child-cell .child-meta{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+
+.status-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px}
+.status-upcoming{background:rgba(245,158,11,0.12);color:var(--warning)}
+.status-completed{background:rgba(16,185,129,0.12);color:var(--success)}
+.status-missed{background:rgba(239,68,68,0.08);color:var(--danger)}
+
+.table-progress{display:flex;align-items:center;gap:8px}
+.table-progress-track{width:120px;height:8px;background:var(--card-bg);border-radius:999px;overflow:hidden}
+.table-progress-track span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+
+.icon-btn{background:transparent;border:1px solid var(--nav-border);padding:8px 10px;border-radius:8px;cursor:pointer}
+.btn-primary{background:var(--accent);color:var(--white);padding:10px 14px;border-radius:8px;border:none;cursor:pointer}
+
+/* Footer (accent like home) */
+footer{margin-top:28px;text-align:center;color:var(--muted);padding:18px;background:linear-gradient(135deg,var(--accent),var(--accent-light))}
+
+/* Debug banner full width */
+#dashboard-debug-banner{width:100%;box-sizing:border-box;padding:8px 16px}
+
+/* Responsive tweaks */
+@media (max-width:900px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:600px){
+  .welcome-section{flex-direction:column;align-items:flex-start;padding:12px}
+  .stats-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .children-table-wrapper{overflow-x:auto}
+  .children-table thead{display:none}
+  .children-table tbody td{display:block;padding:12px}
+  .children-table tbody tr{margin-bottom:10px;border-radius:8px;background:var(--white)}
+  .dashboard-wrapper{padding:0 6px}
+  .children-table{min-width:480px}
+}
+
+/* Utility */
+.text-muted{color:var(--muted)}
+
+/* End of dashboard.css */
+
+/* Help page styles */
+.help-page .dashboard-wrapper{padding:28px 20px}
+.help-page .dashboard-wrapper .content-inner{max-width:1200px;margin:0 auto}
+
+/* Section header refinement */
+.help-page .section-header{text-align:left;margin:28px 0 14px}
+.help-page .section-header h2{display:flex;align-items:center;gap:12px;font-size:1.6rem;margin:0;color:var(--accent)}
+.help-page .section-header p{margin:8px 0 0;color:var(--muted)}
+
+/* Quick help / feature cards improvements */
+.help-page .stats-grid{gap:18px}
+.help-page .stat-card{padding:20px;border-radius:12px;display:flex;gap:14px;align-items:flex-start}
+.help-page .stat-icon{width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--white);font-size:22px}
+.stat-primary .stat-icon{background:linear-gradient(135deg,var(--accent-dark),var(--accent))}
+.stat-success .stat-icon{background:linear-gradient(135deg,var(--success),var(--success-dark))}
+.stat-warning .stat-icon{background:linear-gradient(135deg,var(--warning),#f59e0b)}
+.stat-info .stat-icon{background:linear-gradient(135deg,var(--accent-2),var(--accent))}
+.help-page .stat-content h3{margin:0 0 6px 0;font-size:1.05rem}
+.help-page .stat-content p{margin:0;color:var(--muted)}
+
+/* FAQ accordion */
+.faq-container{width:100%;margin:18px 0;display:flex;flex-direction:column;gap:12px;padding:0}
+.faq-item{background:var(--white);overflow:hidden;border:0}
+.faq-question{display:flex;align-items:center;gap:12px;padding:18px 24px;cursor:pointer;background:transparent;border-bottom:1px solid var(--nav-border)}
+.faq-question h3{margin:0;font-size:1rem;color:var(--text);text-align:left;flex:1}
+.faq-question i{margin-left:auto;transition:transform .25s ease;color:var(--muted);flex:0 0 20px}
+.faq-answer{padding:12px 24px;max-height:0;overflow:hidden;background:transparent;transition:max-height .28s ease, opacity .18s ease, visibility .01s linear;visibility:hidden;opacity:0;box-sizing:border-box}
+.faq-answer p{margin:0;color:var(--muted);line-height:1.6}
+.faq-item.active .faq-question{background:linear-gradient(90deg, rgba(139,92,246,0.04), rgba(125,211,252,0.02));}
+
+/* When expanded, make answer visible and allow transition */
+.faq-item.active .faq-answer{visibility:visible;opacity:1}
+
+/* Chevron rotation */
+.faq-question i{transition:transform .25s ease,color .2s ease}
+.faq-item.active .faq-question i{transform:rotate(180deg);color:var(--accent)}
+
+/* Chatbot */
+.chatbot-container{max-width:920px;margin:22px auto;padding:0 12px}
+.chatbot-shell{display:flex;flex-direction:column;gap:10px}
+.chat-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:linear-gradient(90deg, rgba(139,92,246,0.06), rgba(125,211,252,0.03));border:1px solid rgba(139,92,246,0.06)}
+.chat-header h4{margin:0;font-size:1.05rem;color:var(--accent)}
+.chat-header .chat-status{font-size:0.85rem;color:var(--muted);opacity:0.9}
+.chat-window{background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(248,250,252,0.95));border-radius:12px;padding:14px;min-height:220px;max-height:420px;overflow:auto;border:1px solid var(--nav-border);box-shadow:0 8px 24px rgba(2,6,23,0.06)}
+.bot-message,.user-message{display:flex;gap:12px;align-items:flex-end;margin-bottom:14px}
+.bot-message .message-icon,.user-message .message-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.bot-message .message-icon{background:linear-gradient(135deg,var(--bg-start),var(--bg-end));color:var(--accent)}
+.user-message .message-icon{background:linear-gradient(135deg,var(--card-bg),var(--card-bg));color:var(--text)}
+.bot-message{align-items:flex-start}
+.user-message{flex-direction:row-reverse}
+.message-content{background:var(--white);padding:12px 14px;border-radius:12px;max-width:78%;box-shadow:0 6px 18px rgba(2,6,23,0.04);position:relative}
+.bot-message .message-content{border:1px solid rgba(139,92,246,0.06)}
+.user-message .message-content{background:linear-gradient(135deg,var(--accent-dark),var(--accent));color:#fff;border:none}
+.message-time{display:block;font-size:11px;color:var(--muted);opacity:0.85;margin-top:6px}
+.chat-suggestions{display:flex;gap:8px;flex-wrap:wrap;padding:4px 2px}
+.suggest-btn{background:transparent;border:1px solid var(--nav-border);padding:8px 10px;border-radius:999px;font-size:13px;cursor:pointer;color:var(--muted)}
+.suggest-btn:hover{background:rgba(139,92,246,0.06);border-color:rgba(139,92,246,0.12);color:var(--accent)}
+.chat-input{display:flex;gap:8px;margin-top:10px;align-items:center}
+.chat-input input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--nav-border);background:linear-gradient(180deg,var(--white),#fbfdff);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
+.chat-input input:focus{outline:none;box-shadow:0 0 0 3px rgba(139,92,246,0.08);border-color:var(--accent)}
+.chat-input .btn{padding:10px 14px;border-radius:10px;background:var(--accent);color:#fff;border:none;cursor:pointer}
+.chat-empty{color:var(--muted);opacity:0.9;padding:18px;text-align:center}
+
+@media (max-width:900px){
+  .chatbot-container{padding:0 8px}
+  .message-content{max-width:72%}
+  .chat-window{max-height:360px}
+}
+
+/* Full-bleed chat for help page: stretch to browser edges while keeping inner content centered */
+.help-page .chatbot-container{
+  max-width: none;
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  padding: 18px 24px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, var(--page-bg), rgba(249,252,255,0.98));
+}
+.help-page .chatbot-shell{max-width:1200px;margin:0 auto}
+.help-page .chat-window{width:100%;max-width:none;border-radius:10px}
+
+@media (max-width:600px){
+  .help-page .chatbot-container{padding:12px}
+  .message-content{max-width:78%}
+}
+
+/* Contact info cards refinement on help page */
+.help-page .info-cards-grid{max-width:1000px;margin:20px auto;display:flex;gap:14px}
+.help-page .info-card{align-items:center;text-align:left;padding:14px}
+.help-page .info-card h3{margin:0 0 6px 0}
+
+@media (max-width:900px){
+  .help-page .stats-grid{grid-template-columns:1fr 1fr}
+  .faq-container,.chatbot-container{padding:0 12px}
+  .help-page .info-cards-grid{flex-direction:column}
+}
+
+/* Anganwadi page: scoped accents and contrast improvements */
+.anganwadi-page .welcome-section{background:linear-gradient(135deg,var(--accent-dark),var(--accent));color:var(--white);padding:20px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.anganwadi-page .welcome-content h1{margin:0;font-size:22px;color:var(--white);letter-spacing:-0.2px}
+.anganwadi-page .welcome-content p{margin:6px 0 0 0;color:rgba(255,255,255,0.92)}
+.anganwadi-page .quick-action-btn{background:var(--white);color:var(--accent-dark);padding:10px 14px;border-radius:10px;font-weight:700;box-shadow:0 8px 20px rgba(2,6,23,0.08)}
+
+.anganwadi-page .stat-card{background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(251,249,255,0.9));border-left:5px solid rgba(139,92,246,0.12);box-shadow:0 8px 20px rgba(2,6,23,0.04)}
+.anganwadi-page .stat-card h3{color:var(--accent-dark)}
+.anganwadi-page .stat-card p{color:var(--muted)}
+
+.anganwadi-page .filter-section{align-items:center}
+.anganwadi-page .filter-btn{background:transparent;border:1px solid rgba(15,23,42,0.06);color:var(--muted)}
+.anganwadi-page .filter-btn.active{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:var(--white);border-color:transparent}
+
+.anganwadi-page .children-table{background:linear-gradient(180deg,var(--white),var(--card-bg));box-shadow:0 10px 30px rgba(2,6,23,0.06)}
+.anganwadi-page .children-table thead th{background:linear-gradient(90deg,var(--accent-dark),var(--accent));color:var(--white);font-weight:700}
+.anganwadi-page .children-table tbody tr{background:transparent}
+.anganwadi-page .children-table tbody tr:nth-child(even){background:rgba(11,22,39,0.02)}
+.anganwadi-page .children-table tbody td{border-top:1px solid rgba(15,23,42,0.03)}
+
+.anganwadi-page .icon-btn{border-color:rgba(15,23,42,0.06)}
+.anganwadi-page .btn-primary{background:var(--accent);color:var(--white);box-shadow:0 8px 20px rgba(139,92,246,0.12)}
+
+.anganwadi-page footer{background:linear-gradient(135deg,var(--page-bg),rgba(249,250,255,0.98));color:var(--muted)}
+
+@media (max-width:600px){
+  .anganwadi-page .welcome-content h1{font-size:18px}
+  .anganwadi-page .quick-action-btn{width:100%}
+}
+
+/* Schedule page heading and hero refinements */
+.schedule-page .welcome-section.schedule-hero{background:linear-gradient(135deg,var(--bg-start),var(--bg-end));color:var(--text);padding:22px;border-radius:10px}
+.schedule-page .welcome-content h1{margin:0;font-size:26px;color:var(--accent-dark);letter-spacing:-0.4px}
+.schedule-page .welcome-content p{margin-top:8px;color:var(--muted);font-size:15px}
+.schedule-page .section-header{margin:22px 0 12px}
+.schedule-page .section-header h2{display:flex;align-items:center;gap:12px;font-size:18px;margin:0;color:var(--accent-dark);font-weight:700}
+.schedule-page .section-header h2 i{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:var(--white);padding:8px;border-radius:8px;font-size:14px}
+.schedule-page .section-header p{margin:8px 0 0 0;color:var(--muted)}
+.schedule-page .section-header h2::after{content:"";display:block;height:1px;background:linear-gradient(90deg,rgba(15,23,42,0.04),rgba(15,23,42,0.02));margin-top:12px;width:100%}
+
+
+/* Vaccine schedule styles */
+.grid-two-col{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+.feature-cards{display:flex;flex-direction:column;gap:14px}
+.feature-card{background:var(--card-bg);padding:16px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+.feature-card .feature-icon{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--bg-start),var(--bg-end));display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:1.2rem;margin-bottom:8px}
+.feature-card h4{margin:0 0 6px 0;color:var(--accent)}
+.feature-card p{margin:0;color:var(--muted);font-size:0.95rem}
+
+.vaccine-list{display:flex;flex-direction:column;gap:12px}
+.vaccine-item{background:var(--white);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.04);display:flex;flex-direction:column}
+.vaccine-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vaccine-age{font-weight:800;color:var(--accent)}
+.vaccine-name{margin:8px 0 6px 0;color:#0f172a}
+.vaccine-meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+.vaccine-remarks{margin:0;color:#475569}
+.pill{padding:6px 8px;border-radius:999px;font-weight:700;font-size:12px}
+.pill.critical{background:rgba(239,68,68,0.12);color:var(--danger)}
+.pill.important{background:rgba(245,158,11,0.12);color:var(--warning)}
+.pill.normal{background:rgba(15,23,42,0.04);color:#0f172a}
+
+@media (max-width:900px){
+  .grid-two-col{grid-template-columns:1fr;}
+}
+
+/* Info cards below schedule */
+.info-cards-grid{display:flex;gap:16px;margin-top:22px;align-items:stretch;justify-content:space-between}
+.info-card{flex:1;min-width:220px;background:var(--card-bg);padding:16px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.06);display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left}
+.info-card .info-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg-start),var(--bg-end));color:var(--accent);font-size:1.2rem;margin-bottom:4px}
+.info-card h3{margin:0;font-size:16px;color:var(--accent);font-weight:700}
+.info-card p{margin:6px 0 0 0;color:var(--muted);font-size:0.95rem;line-height:1.3}
+
+@media (max-width:900px){
+  .info-cards-grid{flex-direction:column}
+}
+
+/* Schedule table appearance */
+.schedule-table-wrapper{width:100%;overflow-x:auto}
+.schedule-table{width:100%;border-collapse:collapse;background:var(--white);border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(2,6,23,0.04)}
+.schedule-table thead th{background:var(--accent);color:var(--white);padding:12px;text-align:left;font-weight:700}
+.schedule-table tbody td{padding:12px;border-top:1px solid #f1f5f9}
+.schedule-table tbody tr.schedule-critical td{background:rgba(239,68,68,0.03)}
+.schedule-table tbody tr.schedule-important td{background:rgba(245,158,11,0.03)}
+.schedule-table tbody tr.schedule-normal td{background:transparent}
+
+@media (max-width:600px){
+  .schedule-table thead{display:none}
+  .schedule-table tbody td{display:block;padding:10px}
+  .schedule-table tbody tr{margin-bottom:12px;border-radius:8px;background:var(--white);box-shadow:0 6px 14px rgba(2,6,23,0.04)}
+}
+
+/* Update vaccination page styles */
+.update-page .dashboard{max-width:1100px;margin:24px auto;padding:18px}
+.update-page h1{margin:0 0 18px 0;color:var(--accent)}
+.update-page .card{background:var(--white);border-radius:10px;padding:14px;box-shadow:0 8px 24px rgba(2,6,23,0.04);margin-bottom:14px}
+.update-page .label{display:block;margin-bottom:6px;font-weight:700}
+.update-page .row{display:flex}
+.update-page .input{flex:1;padding:10px;border-radius:8px;border:1px solid #e6eef6}
+.update-page .muted{display:block;margin-top:8px;color:var(--muted)}
+.update-page .card-head{display:flex;justify-content:space-between;align-items:center}
+.update-page .vaccine-row{display:grid;grid-template-columns:1fr 160px 140px;gap:12px;padding:12px 0;border-bottom:1px solid #eef2f7;align-items:center}
+.update-page .vaccine-row:last-child{border-bottom:none}
+.update-page .vaccine-row strong{color:var(--muted)}
+.update-page .vaccine-row .notes{color:#94a3b8;font-size:0.85rem;margin-top:6px}
+.update-page .btn{padding:8px 12px;border-radius:8px}
+.update-page .btn-primary{background:var(--accent);color:#fff;border:none}
+.update-page .btn-outline{background:transparent;border:1px solid #e6eef6;color:var(--muted)}
+.update-page .empty-state{padding:18px;text-align:center;color:var(--muted)}
+
+@media (max-width:700px){
+  .update-page .dashboard{padding:12px}
+  .update-page .vaccine-row{grid-template-columns:1fr;gap:8px}
+  .update-page .card-head{flex-direction:column;align-items:flex-start;gap:8px}
+}
+
+/* Notifications styles */
+.notifications-container{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.notification-card{display:flex;align-items:center;gap:14px;background:var(--white);padding:14px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.06);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease;border:1px solid rgba(2,6,23,0.04);max-width:1100px;width:calc(100% - 32px);margin:0 auto}
+.notification-card.unread{border-left:6px solid var(--accent)}
+.notification-icon{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--bg-start),var(--bg-end));display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:20px;flex:0 0 56px}
+.notification-content{flex:1;min-width:0}
+.notification-message{margin:0;font-weight:700;color:#0f172a}
+.notification-date{display:block;margin-top:6px;color:var(--muted);font-size:13px}
+.notification-badge{width:12px;height:12px;border-radius:50%;background:var(--accent);flex:0 0 12px}
+.notification-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(2,6,23,0.12)}
+
+/* Variants */
+.notification-success{border-left-color:rgba(16,185,129,0.9)}
+.notification-warning{border-left-color:rgba(245,158,11,0.9)}
+.notification-info{border-left-color:rgba(59,130,246,0.9)}
+.notification-primary{border-left-color:var(--accent)}
+
+/* Read/unread states */
+.notification-card.read{opacity:0.75}
+
+@media (max-width:800px){
+  .notification-card{width:calc(100% - 20px);padding:12px}
+  .notification-icon{width:48px;height:48px;font-size:18px}
+}
+
+/* Larger banner specifically for notifications page */
+.notifications-page .welcome-section{padding:36px 20px;border-radius:12px}
+.notifications-page .welcome-section .welcome-content h1{font-size:34px;line-height:1.05}
+.notifications-page .welcome-section .welcome-content p{font-size:18px;opacity:0.95}
+.notifications-page .quick-actions .quick-action-btn{padding:14px 18px;font-size:16px;border-radius:10px}
+.notifications-page .quick-actions{gap:10px}
+
+/* Parent dashboard specific styles */
+.parent-dashboard .welcome-section{padding:22px;border-radius:10px}
+.parent-dashboard .parent-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}
+.parent-dashboard .stat-card{padding:16px;border-radius:10px}
+
+/* Upcoming vaccines list (parent dashboard) */
+.parent-dashboard .upcoming-vaccines-container{background:var(--white);border-radius:10px;padding:12px;box-shadow:0 6px 18px rgba(2,6,23,0.04);margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.parent-dashboard .vaccine-item{display:flex;align-items:stretch;gap:12px;padding:10px;border-bottom:none;transition:background .14s ease;height:100%;flex-direction:column;justify-content:space-between}
+.parent-dashboard .vaccine-item:last-child{border-bottom:none}
+.parent-dashboard .vaccine-item:hover{background:linear-gradient(90deg, rgba(15,122,229,0.02), rgba(96,165,250,0.01));border-radius:10px}
+.parent-dashboard .vaccine-item.urgent{background:linear-gradient(90deg, rgba(245,158,11,0.04), rgba(245,158,11,0.02));border-left:4px solid #f59e0b}
+.parent-dashboard .vaccine-item.overdue{background:linear-gradient(90deg, rgba(239,68,68,0.03), rgba(239,68,68,0.01));border-left:4px solid #ef4444}
+.parent-dashboard .vaccine-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0}
+.parent-dashboard .vaccine-content{flex:1;min-width:0}
+.parent-dashboard .vaccine-name{font-size:0.98rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+.parent-dashboard .vaccine-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#64748b;font-size:0.84rem}
+.parent-dashboard .vaccine-status{margin-left:auto;padding:4px 8px;border-radius:14px;font-size:0.78rem;font-weight:700;flex-shrink:0}
+.parent-dashboard .vaccine-status.pending{background:rgba(59,130,246,0.08);color:var(--accent)}
+.parent-dashboard .vaccine-status.urgent{background:rgba(245,158,11,0.12);color:#92400e}
+.parent-dashboard .vaccine-status.overdue{background:rgba(239,68,68,0.08);color:#991b1b}
+
+/* Actions inside vaccine item */
+.parent-dashboard .vaccine-actions{display:flex;gap:8px;align-items:center;margin-left:8px}
+.parent-dashboard .vaccine-actions .btn{padding:6px 8px;border-radius:8px;font-size:0.85rem}
+.parent-dashboard .vaccine-actions .btn-ghost{background:transparent;border:1px solid #e6eef6;color:var(--muted)}
+.parent-dashboard .vaccine-actions .btn-primary{background:var(--accent);color:#fff;border:none}
+
+/* Make vaccine items look card-like on wider screens */
+.parent-dashboard .vaccine-item{background:var(--white);border-radius:10px;padding:14px;align-items:center}
+
+
+/* Children grid and cards */
+.parent-dashboard .children-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.parent-dashboard .child-card{background:var(--white);border-radius:8px;padding:10px;box-shadow:0 6px 14px rgba(2,6,23,0.04);display:flex;flex-direction:column;gap:8px}
+.parent-dashboard .child-card-header{display:flex;align-items:center;gap:10px}
+.parent-dashboard .child-avatar{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg-start),var(--bg-end));color:var(--accent);font-size:18px}
+.parent-dashboard .child-info h3{margin:0;font-size:1rem;color:var(--muted)}
+.parent-dashboard .child-info .child-age{margin:4px 0 0 0;color:#64748b;font-size:0.88rem}
+.parent-dashboard .child-card-body{display:flex;flex-direction:column;gap:10px}
+.parent-dashboard .info-row{display:flex;gap:12px;align-items:flex-start}
+.parent-dashboard .info-row i{width:28px;color:var(--accent)}
+.parent-dashboard .info-row .label{display:block;font-size:12px;color:#64748b}
+.parent-dashboard .info-row .value{display:block;font-weight:700;color:var(--muted)}
+.parent-dashboard .child-card-footer{display:flex;gap:8px;justify-content:flex-end}
+.parent-dashboard .btn{padding:8px 12px;border-radius:8px}
+.parent-dashboard .btn.btn-outline{background:transparent;border:1px solid #e6eef6;color:var(--muted)}
+
+@media (max-width:1100px){
+  .parent-dashboard .upcoming-vaccines-container{grid-template-columns:repeat(2,1fr)}
+}
+
+@media (max-width:700px){
+  .parent-dashboard .upcoming-vaccines-container{grid-template-columns:1fr}
+  .parent-dashboard .vaccine-item{flex-direction:column;align-items:flex-start}
+  .parent-dashboard .vaccine-status{margin-left:0;align-self:flex-end}
+}
+/* FORCE REMOVE ALL PINK / PURPLE COLORS FROM CHILDREN TABLE */
+.children-table-wrapper,
+.children-table-wrapper * {
+  color: #000 !important;                 /* make all text black */
+}
+
+/* Remove violet gradient in progress bar */
+.children-table .table-progress-track span {
+  background: #000 !important;            /* plain black bar */
+}
+
+/* Override status pill text colors to black */
+.status-upcoming,
+.status-completed,
+.status-missed {
+  color: #000 !important;
+}
+
+/* Optional: neutral pill backgrounds (light gray) */
+.status-upcoming,
+.status-completed,
+.status-missed {
+  background: #f1f1f1 !important;
+}
+
+/* Override child name + meta */
+.child-name,
+.child-meta {
+  color: #000 !important;
+}
+footer {
+  background: linear-gradient(135deg, #f6f2ff, #f0fbff); /* or any color */
+  padding: 20px 0;
+  text-align: center;
+  color: #475569;
+}
+/* Fix purple heading color */
+.help-page .section-header h2 {
+    color: #000 !important;
+}
+/* Optional – make icons background neutral instead of pastel */
+.help-page .info-icon {
+    background: #f1f1f1 !important;
+}
+.schedule-page .welcome-content h1,
+.schedule-page .section-header h2 {
+    color: #000 !important;   /* Replace with your preferred color */
+}
+/* Make the big HELP & SUPPORT heading black */
+.help-page .welcome-section .welcome-content h1 {
+    color: #000 !important;
+}
+.faq-question h3 {
+    color: #a78bfa !important;   /* change to any shade you like */
+}
+
+/* Darker CRITICAL pill */
+.pill.critical {
+    background: rgba(220, 38, 38, 0.18) !important; /* slightly darker red bg */
+    color: #ef4444 !important;                      /* darker red text */
+}
+
+/* Darker IMPORTANT pill */
+.pill.important {
+    background: rgba(245, 158, 11, 0.20) !important; /* slightly darker yellow bg */
+    color: #d97706 !important;                        /* darker yellow text */
+}
+/* Force Important, Complete Schedule, Reminders to black */
+.feature-card h4,
+.feature-card h4 * {
+    color: #000 !important;
+}
+.anganwadi-page .welcome-section {
+    background: linear-gradient(135deg, #a78bfa, #7c3aed) !important;
+    color: #ffffff !important;
+}
+.children-table thead th {
+    background: linear-gradient(135deg, #a78bfa, #7c3aed) !important;
+    color: #fff !important;          /* make text readable */
+    font-weight: 700 !important;
+}
+/* ================================
+   UPDATE PAGE – NEW PURPLE STYLE
+   ================================ */
+
+.update-page .dashboard h1 {
+    color: #7c3aed; /* strong purple */
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.update-page .card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(124,58,237,0.08);
+    border: 1px solid rgba(124,58,237,0.12);
+}
+
+/* Vaccine row styling */
+.update-page .vaccine-row {
+    display: grid;
+    grid-template-columns: 1fr 160px 160px;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(124,58,237,0.1);
+}
+
+/* Vaccine Name */
+.update-page .vaccine-row strong {
+    color: #5b21b6; /* deep purple heading */
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+/* Due date + notes */
+.update-page .vaccine-row .notes {
+    color: #6b7280; /* soft muted gray */
+    font-size: 0.88rem;
+    margin-top: 4px;
+}
+
+/* Dropdown styling */
+.update-page .vaccine-status-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(124,58,237,0.25);
+    background: #faf5ff; /* pale lavender */
+    color: #5b21b6;
+    font-weight: 600;
+}
+
+.update-page .vaccine-status-input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 2px rgba(124,58,237,0.25);
+    outline: none;
+}
+
+/* Date input styling */
+.update-page .vaccine-date-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(124,58,237,0.25);
+    background: #ffffff;
+    color: #5b21b6;
+}
+
+.update-page .vaccine-date-input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 2px rgba(124,58,237,0.2);
+    outline: none;
+}
+
+/* Save button */
+.update-page .btn-primary {
+    background: linear-gradient(90deg, #7c3aed, #6d28d9);
+    border: none;
+    padding: 10px 16px;
+    font-weight: 700;
+    color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(124,58,237,0.3);
+}
+
+.update-page .btn-primary:disabled {
+    background: #d1c4ff;
+    box-shadow: none;
+}
+
+.update-page .btn-outline {
+    background: transparent;
+    color: #7c3aed;
+    border: 1px solid #7c3aed;
+    border-radius: 10px;
+}
+
+/* Child summary grey boxes */
+.update-page .card .label {
+    color: #5b21b6;
+    font-weight: 700;
+}
+
+
+/* ============================
+   CLEAN PARENT DASHBOARD STYLE
+   (No icons, no layout changes)
+============================ */
+
+/* Better spacing for parent dashboard */
+.parent-dashboard .dashboard-wrapper {
+    padding: 18px;
+}
+
+/* SECTION HEADERS */
+.parent-dashboard .section-header h2 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #7c3aed !important;
+    margin-bottom: 4px;
+}
+
+.parent-dashboard .section-header p {
+    color: #6b7280;
+    margin-left: 4px;
+}
+
+/* STAT CARDS IMPROVEMENT */
+.parent-dashboard .stat-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 6px 16px rgba(124,58,237,0.10);
+    border-left: 5px solid #7c3aed;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.parent-dashboard .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(124,58,237,0.18);
+}
+
+.parent-dashboard .stat-card h3 {
+    font-size: 26px;
+    color: #4c1d95;
+    margin: 0;
+}
+
+.parent-dashboard .stat-card p {
+    color: #6b7280;
+    margin: 4px 0 0;
+    font-weight: 500;
+}
+
+/* UPCOMING VACCINES LIST */
+.parent-dashboard .upcoming-vaccines-container {
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(124,58,237,0.08);
+}
+
+.parent-dashboard .vaccine-item {
+    border-radius: 12px !important;
+    padding: 16px;
+    background: #fafaff !important;
+    border: 1px solid rgba(124,58,237,0.15);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.parent-dashboard .vaccine-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(124,58,237,0.10);
+}
+
+/* Status pill colors */
+.parent-dashboard .vaccine-status.pending {
+    background: rgba(124,58,237,0.12);
+    color: #6d28d9;
+}
+
+.parent-dashboard .vaccine-status.urgent {
+    background: rgba(245,158,11,0.15);
+    color: #92400e;
+}
+
+.parent-dashboard .vaccine-status.overdue {
+    background: rgba(239,68,68,0.12);
+    color: #991b1b;
+}
+
+/* CHILD CARDS */
+.parent-dashboard .child-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 6px 16px rgba(124,58,237,0.08);
+    border: 1px solid rgba(124,58,237,0.15);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.parent-dashboard .child-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(124,58,237,0.18);
+}
+
+.parent-dashboard .child-info h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #4c1d95;
+}
+
+.parent-dashboard .child-age {
+    color: #6b7280 !important;
+}
+
+/* Buttons inside child cards */
+.parent-dashboard .child-card .btn-primary {
+    background: linear-gradient(90deg, #7c3aed, #5b21b6);
+    border-radius: 10px;
+    padding: 8px 14px;
+}
+
+.parent-dashboard .child-card .btn-outline {
+    border-radius: 10px;
+    border-color: #7c3aed;
+    color: #7c3aed;
+}
+
+.parent-dashboard .child-card .btn-outline:hover {
+    background: #f5f0ff;
+}
+
+/* EMPTY STATE IMPROVEMENT */
+.parent-dashboard .empty-state {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(124,58,237,0.08);
+}
+
+.parent-dashboard .empty-state h3 {
+    color: #5b21b6;
+}
+
+/* =========================================
+   CLEAN SPACING SYSTEM FOR PARENT DASHBOARD
+   ========================================= */
+
+/* Space below every major section header */
+.parent-dashboard .section-header {
+    margin-top: 40px !important;
+    margin-bottom: 18px !important;
+}
+
+/* Larger gap after welcome section */
+.parent-dashboard .welcome-section {
+    margin-bottom: 32px !important;
+}
+
+/* Spacing between stats and next section */
+.parent-dashboard .parent-stats {
+    margin-bottom: 32px !important;
+}
+
+/* Space between Upcoming Vaccines and Growth Updates */
+.parent-dashboard .upcoming-vaccines-container {
+    margin-bottom: 40px !important;
+}
+
+/* Space between Growth Updates and Children section */
+.parent-dashboard .children-grid {
+    margin-top: 20px !important;
+    margin-bottom: 40px !important;
+}
+
+/* Improve spacing inside children cards */
+.parent-dashboard .child-card {
+    padding: 20px !important;
+}
+
+/* Better spacing inside upcoming vaccine items */
+.parent-dashboard .vaccine-item {
+    margin-bottom: 12px !important;
+    padding: 18px !important;
+}
+/* Make section headings black */
+.parent-dashboard .section-header h2 {
+    color: #000 !important;
+}
+
+/* Make sub-text below headings darker */
+.parent-dashboard .section-header p {
+    color: #444 !important;
+}
+
+/* Make "Welcome Back!" heading black */
+.parent-dashboard .welcome-section .welcome-content h1 {
+    color: #000 !important;
+}

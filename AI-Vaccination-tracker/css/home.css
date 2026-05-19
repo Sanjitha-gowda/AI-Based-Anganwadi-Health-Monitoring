@@ -1,0 +1,178 @@
+/* Reset & Base */
+:root{
+  --bg-start: #f6f2ff;
+  --bg-end: #f0fbff;
+  --page-bg: #fbfbff;
+  --accent: #8b5cf6;
+  --accent-2: #7dd3fc;
+  --accent-light: #cfc3ff;
+  --muted: #475569;
+  --text: #0f172a;
+  --card-bg: #fbf8ff;
+  --nav-border: #ece7ff;
+  --white: #ffffff;
+}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  background: var(--page-bg);
+  color: var(--text);
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  background: var(--white);
+  border-bottom: 1px solid var(--nav-border);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+  color: var(--accent);
+}
+.nav-links {
+  display: flex;
+  gap: 20px;
+}
+.nav-links a {
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 500;
+  transition: color 0.3s;
+}
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Hero Section */
+.hero {
+  text-align: center;
+  padding: 80px 20px;
+  background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+}
+.hero h1 {
+  font-size: 2.8rem;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.hero p {
+  font-size: 1.2rem;
+  margin-bottom: 24px;
+  color: var(--muted);
+}
+.hero .btn {
+  display: inline-block;
+  padding: 12px 24px;
+  background: var(--accent);
+  color: var(--white);
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+.hero .btn:hover {
+  background: var(--accent-dark);
+}
+
+/* Dashboard Preview */
+.dashboard-preview {
+  padding: 50px 20px;
+  background: var(--white);
+}
+.dashboard-preview h2 {
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.card {
+  background: var(--card-bg);
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.card h3 {
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+
+/* Vaccine Schedule */
+.schedule {
+  padding: 50px 20px;
+}
+.schedule h2 {
+  margin-bottom: 20px;
+}
+.schedule table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.schedule th, .schedule td {
+  border: 1px solid var(--nav-border);
+  padding: 12px;
+  text-align: left;
+}
+.schedule th {
+  background: var(--accent);
+  color: var(--white);
+}
+
+/* Help Section */
+.help {
+  padding: 50px 20px;
+  background: var(--page-bg);
+}
+.help h2 {
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.help h3 {
+  margin-top: 15px;
+  color: var(--accent);
+}
+.help p {
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 20px;
+  background: linear-gradient(135deg,var(--accent),var(--accent-light));
+  color: var(--white);
+  margin-top: 40px;
+}
+/* removed stray background override */
+.dashboard-container {
+  display: flex;
+  justify-content: space-around; /* space between cards */
+  flex-wrap: wrap; /* allows wrapping on smaller screens */
+  margin: 20px 0;
+}
+
+.dashboard-card {
+  flex: 1 1 200px; /* grow, shrink, min width */
+  margin: 10px;
+  padding: 20px;
+  background: var(--card-bg);
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  font-weight: 600;
+}

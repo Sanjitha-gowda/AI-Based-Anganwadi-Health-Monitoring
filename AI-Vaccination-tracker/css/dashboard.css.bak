@@ -1,0 +1,22 @@
+/* Backup of dashboard.css created on 2025-12-07 */
+
+/* --- START OF BACKUP --- */
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  color: #333;
+}
+
+/* Backup created automatically by assistant. Full contents omitted for brevity. */
+
+/* --- END OF BACKUP --- */

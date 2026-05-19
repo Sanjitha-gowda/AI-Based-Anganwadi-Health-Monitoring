@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Personal Details Update Test</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .test-section { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        input, select { padding: 8px; margin: 5px 0; display: block; width: 100%; }
+        button { padding: 10px 20px; margin: 10px 0; background: #007bff; color: white; border: none; cursor: pointer; border-radius: 4px; }
+        button:hover { background: #0056b3; }
+        pre { background: #f0f0f0; padding: 10px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>Personal Details Update Test</h1>
+
+    <div class="test-section">
+        <h2>Step 1: Check LocalStorage</h2>
+        <button onclick="checkLocalStorage()">Check Token & Role</button>
+        <div id="storageStatus"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Step 2: Update Personal Details</h2>
+        <label>Child ID:</label>
+        <input type="number" id="childId" placeholder="e.g., 5" value="5">
+        
+        <label>New Name:</label>
+        <input type="text" id="childName" placeholder="e.g., Updated Child" value="Updated Child Name">
+        
+        <label>DOB (YYYY-MM-DD):</label>
+        <input type="date" id="childDob" value="2020-06-20">
+        
+        <label>Gender:</label>
+        <select id="childGender">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female" selected>Female</option>
+            <option value="Other">Other</option>
+        </select>
+        
+        <button onclick="testPersonalDetailsUpdate()">Test Update</button>
+        <div id="updateStatus"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Raw Response</h2>
+        <pre id="rawResponse">Waiting for response...</pre>
+    </div>
+
+    <script>
+        function checkLocalStorage() {
+            const token = localStorage.getItem("token");
+            const role = localStorage.getItem("role");
+            const childId = localStorage.getItem("child_id");
+            const statusDiv = document.getElementById("storageStatus");
+
+            if (!token) {
+                statusDiv.innerHTML = '<div class="status error">❌ No token in localStorage. Please login first.</div>';
+                return;
+            }
+
+            const tokenPreview = token.substring(0, 50) + "...";
+            statusDiv.innerHTML = `
+                <div class="status success">
+                    ✅ Token found: ${tokenPreview}<br>
+                    Role: ${role || "not set"}<br>
+                    Selected Child ID: ${childId || "not set"}
+                </div>
+            `;
+        }
+
+        async function testPersonalDetailsUpdate() {
+            const token = localStorage.getItem("token");
+            const role = localStorage.getItem("role");
+            const childId = document.getElementById("childId").value;
+            const childName = document.getElementById("childName").value.trim();
+            const childDob = document.getElementById("childDob").value;
+            const childGender = document.getElementById("childGender").value;
+
+            const statusDiv = document.getElementById("updateStatus");
+            const rawDiv = document.getElementById("rawResponse");
+
+            // Validation
+            if (!token) {
+                statusDiv.innerHTML = '<div class="status error">❌ No token. Please login first.</div>';
+                return;
+            }
+
+            if (role !== "worker") {
+                statusDiv.innerHTML = `<div class="status error">❌ You are logged in as "${role}", not a worker.</div>`;
+                return;
+            }
+
+            if (!childId || !childName || !childDob || !childGender) {
+                statusDiv.innerHTML = '<div class="status error">❌ All fields are required.</div>';
+                return;
+            }
+
+            statusDiv.innerHTML = '<div class="status info">⏳ Sending request...</div>';
+            rawDiv.textContent = "Sending...";
+
+            try {
+                const response = await fetch(`http://127.0.0.1:5000/workers/children/${childId}/personal-details`, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: childName,
+                        dob: childDob,
+                        gender: childGender
+                    })
+                });
+
+                const responseText = await response.text();
+                rawDiv.textContent = responseText;
+
+                if (response.ok) {
+                    try {
+                        const result = JSON.parse(responseText);
+                        if (result.success) {
+                            statusDiv.innerHTML = `<div class="status success">✅ Success: ${result.message}</div>`;
+                        } else {
+                            statusDiv.innerHTML = `<div class="status error">❌ Error: ${result.message || "Unknown error"}</div>`;
+                        }
+                    } catch (e) {
+                        statusDiv.innerHTML = `<div class="status success">✅ Status ${response.status} received</div>`;
+                    }
+                } else {
+                    statusDiv.innerHTML = `<div class="status error">❌ HTTP ${response.status}: ${responseText}</div>`;
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="status error">❌ Network error: ${error.message}</div>`;
+                rawDiv.textContent = error.toString();
+            }
+        }
+
+        // Auto-check storage on load
+        window.addEventListener("load", checkLocalStorage);
+    </script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Update Vaccination - ChotaSuraksha</title>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="update-page">
+
+  <div class="navbar">
+    <div class="logo">ChotaSuraksha</div>
+    <div class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="anganwadi-dashboard.html">Dashboard</a>
+      <a href="logout.html" class="logout">Logout</a>
+    </div>
+  </div>
+
+  <section class="dashboard">
+    <h1>Update Vaccination 💉</h1>
+
+    <div id="childSummaryCard" class="card" style="margin-bottom: 25px;">
+      <div class="loading-state" id="childSummaryLoading">
+        <i class="fas fa-child"></i>
+        <p>Select a child from the dashboard or enter an ID to begin.</p>
+      </div>
+    </div>
+
+    <div id="childSelectorCard" class="card">
+      <label for="childId" class="label">Child ID</label>
+      <div class="row" style="align-items:center;gap:12px">
+        <input type="number" id="childId" class="input" placeholder="Enter child ID">
+        <button type="button" id="loadChildBtn" class="btn btn-primary">Load</button>
+        <button type="button" id="changeChildBtn" class="btn btn-outline" style="display: none;">Change</button>
+      </div>
+      <small class="muted">Select a child from the dashboard or enter an ID to load their vaccination list.</small>
+    </div>
+
+    <div id="vaccineListCard" class="card" style="margin-top: 25px; display: none;">
+      <div class="card-head">
+        <h3><i class="fas fa-syringe"></i> Vaccination Status</h3>
+        <button type="button" id="saveVaccinesBtn" class="btn btn-primary" disabled>Save Changes</button>
+      </div>
+      <div id="vaccineList" style="margin-top: 20px;"></div>
+      <div id="vaccineEmptyState" class="empty-state" style="padding: 20px; display: none;">
+        <p>No vaccines recorded yet for this child.</p>
+      </div>
+    </div>
+
+    <p id="msg" style="margin-top: 20px;"></p>
+  </section>
+
+  <script>
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+    const API_BASE = "http://127.0.0.1:5000";
+
+    if (role !== "worker") {
+      window.location.href = "login.html";
+    }
+
+    const childIdInput = document.getElementById("childId");
+    const loadChildBtn = document.getElementById("loadChildBtn");
+    const changeChildBtn = document.getElementById("changeChildBtn");
+    const summaryCard = document.getElementById("childSummaryCard");
+    const msgEl = document.getElementById("msg");
+    const vaccineListCard = document.getElementById("vaccineListCard");
+    const vaccineList = document.getElementById("vaccineList");
+    const vaccineEmptyState = document.getElementById("vaccineEmptyState");
+    const saveVaccinesBtn = document.getElementById("saveVaccinesBtn");
+
+    let cachedChildId = localStorage.getItem("child_id");
+    const storedSummaryRaw = localStorage.getItem("selected_child_summary");
+
+    let storedSummary = null;
+    let detailedChild = null;
+    let vaccineRows = [];
+
+    try {
+      storedSummary = storedSummaryRaw ? JSON.parse(storedSummaryRaw) : null;
+    } catch (error) {
+      console.warn("Unable to parse cached child summary:", error);
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) {
+        return "Not recorded";
+      }
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) {
+        return dateString;
+      }
+      return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function renderChildSummary(summary, detail) {
+      if (!summary && !detail) {
+        summaryCard.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-info-circle"></i>
+            <p>Select a child from the dashboard or enter an ID to begin.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const source = detail || summary || {};
+      const displayChildId = childIdInput.value.trim() || source.id || cachedChildId || "—";
+      const parentEmail = source.parent_email || summary?.parent_email || "Not provided";
+      const parentPhone = source.parent_phone || summary?.parent_phone || "Not provided";
+      const nextVaccine = source.next_vaccine
+        || source.next_due_vaccine
+        || summary?.next_vaccine
+        || "Not scheduled";
+
+      summaryCard.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="background: #eef2ff; border-radius: 50%; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
+              <i class="fas fa-child" style="color: #4f46e5; font-size: 1.4rem;"></i>
+            </div>
+            <div>
+              <h2 style="margin: 0; font-size: 1.4rem; color: #1e293b;">${source.name || "Unnamed child"}</h2>
+              <small style="color: #64748b;">Child ID: ${displayChildId}</small>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+            <div style="background: #f8fafc; border-radius: 12px; padding: 12px;">
+              <strong style="display: block; font-size: 0.8rem; color: #64748b;">Date of birth</strong>
+              <span style="font-weight: 600; color: #1e293b;">${formatDate(source.dob)}</span>
+            </div>
+            <div style="background: #f8fafc; border-radius: 12px; padding: 12px;">
+              <strong style="display: block; font-size: 0.8rem; color: #64748b;">Parent</strong>
+              <span style="font-weight: 600; color: #1e293b;">${source.parent_name || "Not linked"}</span>
+              <small style="display: block; color: #64748b; margin-top: 4px;">${parentEmail}${parentPhone !== "Not provided" ? ` • ${parentPhone}` : ""}</small>
+            </div>
+            <div style="background: #f8fafc; border-radius: 12px; padding: 12px;">
+              <strong style="display: block; font-size: 0.8rem; color: #64748b;">Next vaccine</strong>
+              <span style="font-weight: 600; color: #1e293b;">${nextVaccine}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function collectVaccines(detail) {
+      const list = [];
+      if (!detail) return list;
+      const sections = detail.vaccinations || {};
+      const statusPreference = ["completed", "missed", "overdue", "upcoming"];
+
+      const addEntry = (entry, fallbackStatus) => {
+        if (!entry) return;
+        const name = entry.vaccine_name || "Unnamed vaccine";
+        const status = (entry.status || fallbackStatus || "upcoming").toLowerCase();
+        const dueDate = entry.due_date || entry.next_due || "";
+        const takenDate = entry.date_taken || entry.date_given || "";
+        const notes = entry.notes || "";
+
+        const existing = list.find(item => item.name === name);
+        if (!existing) {
+          list.push({
+            name,
+            status,
+            dueDate,
+            takenDate,
+            notes
+          });
+          return;
+        }
+
+        const currentPriority = statusPreference.indexOf(existing.status);
+        const incomingPriority = statusPreference.indexOf(status);
+        if (incomingPriority !== -1 && (currentPriority === -1 || incomingPriority < currentPriority)) {
+          existing.status = status;
+        }
+        if (!existing.takenDate && takenDate) existing.takenDate = takenDate;
+        if (!existing.dueDate && dueDate) existing.dueDate = dueDate;
+        if (!existing.notes && notes) existing.notes = notes;
+      };
+
+      if (Array.isArray(sections.all) && sections.all.length > 0) {
+        sections.all.forEach(item => addEntry(item, item.status));
+      } else {
+        ["completed", "missed", "overdue", "upcoming"].forEach(key => {
+          (sections[key] || []).forEach(item => addEntry(item, key));
+        });
+      }
+
+      return list;
+    }
+
+    function updateSaveButtonState() {
+      const hasChanges = vaccineRows.some(row => row.dirty);
+      saveVaccinesBtn.disabled = !hasChanges;
+    }
+
+    function renderVaccineList(detail) {
+      vaccineList.innerHTML = "";
+      vaccineRows = [];
+
+      if (!detail) {
+        vaccineListCard.style.display = "none";
+        return;
+      }
+
+      const vaccines = collectVaccines(detail);
+      if (vaccines.length === 0) {
+        vaccineListCard.style.display = "block";
+        vaccineEmptyState.style.display = "block";
+        updateSaveButtonState();
+        return;
+      }
+
+      vaccineEmptyState.style.display = "none";
+      vaccineListCard.style.display = "block";
+
+      vaccines.sort((a, b) => a.name.localeCompare(b.name));
+
+      vaccines.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "vaccine-row";
+
+        const statusValue = (item.status === "pending" ? "upcoming" : item.status) || "upcoming";
+        const initialDate = item.takenDate ? (item.takenDate.includes("T") ? item.takenDate.split("T")[0] : item.takenDate) : "";
+        const dueLabel = item.dueDate ? `Due ${formatDate(item.dueDate)}` : "No due date recorded";
+
+        row.innerHTML = `
+          <div>
+            <strong>${item.name}</strong>
+            <div class="notes">${dueLabel}</div>
+            ${item.notes ? `<div class="notes">${item.notes}</div>` : ""}
+          </div>
+          <div>
+            <select class="vaccine-status-input" data-index="${index}">
+              <option value="completed"${statusValue === "completed" ? " selected" : ""}>Taken</option>
+              <option value="upcoming"${statusValue === "upcoming" ? " selected" : ""}>Pending</option>
+              <option value="missed"${statusValue === "missed" ? " selected" : ""}>Missed</option>
+            </select>
+          </div>
+          <div>
+            <input type="date" class="vaccine-date-input" data-index="${index}" value="${initialDate}" ${statusValue === "completed" ? "" : "style=display:none;"}>
+          </div>
+        `;
+
+        vaccineList.appendChild(row);
+
+        // If vaccine already marked completed but no date recorded, prefill today's date
+        const prefillDate = (!initialDate && statusValue === 'completed') ? new Date().toISOString().split('T')[0] : initialDate;
+
+        vaccineRows.push({
+          name: item.name,
+          status: statusValue,
+          initialStatus: statusValue,
+          date: prefillDate,
+          initialDate: initialDate,
+          dirty: prefillDate !== initialDate
+        });
+
+        // If we prefilled a date, update the input value so the UI matches the state
+        if (prefillDate) {
+          const dateInput = vaccineList.querySelector(`.vaccine-date-input[data-index="${index}"]`);
+          if (dateInput) dateInput.value = prefillDate;
+        }
+      });
+
+      const statusInputs = vaccineList.querySelectorAll(".vaccine-status-input");
+      const dateInputs = vaccineList.querySelectorAll(".vaccine-date-input");
+
+      statusInputs.forEach(select => {
+        select.addEventListener("change", event => {
+          const idx = Number(event.target.dataset.index);
+          const rowState = vaccineRows[idx];
+          if (!rowState) return;
+          rowState.status = event.target.value;
+          const dateInput = vaccineList.querySelector(`.vaccine-date-input[data-index="${idx}"]`);
+          if (dateInput) {
+            if (rowState.status === "completed") {
+              dateInput.style.display = "block";
+              if (!dateInput.value) {
+                const today = new Date().toISOString().split("T")[0];
+                dateInput.value = today;
+                rowState.date = today;
+              }
+            } else {
+              dateInput.style.display = "none";
+              dateInput.value = "";
+              rowState.date = "";
+            }
+          }
+          rowState.dirty = (rowState.status !== rowState.initialStatus) || (rowState.date !== rowState.initialDate);
+          updateSaveButtonState();
+        });
+      });
+
+      dateInputs.forEach(input => {
+        input.addEventListener("change", event => {
+          const idx = Number(event.target.dataset.index);
+          const rowState = vaccineRows[idx];
+          if (!rowState) return;
+          rowState.date = event.target.value;
+          rowState.dirty = (rowState.status !== rowState.initialStatus) || (rowState.date !== rowState.initialDate);
+          updateSaveButtonState();
+        });
+      });
+
+      updateSaveButtonState();
+    }
+
+    async function fetchChildDetail(childId) {
+      if (!childId) {
+        return null;
+      }
+      const endpoint = `${API_BASE}/workers/children/${childId}`;
+      const response = await fetch(endpoint, {
+        headers: {
+          Authorization: "Bearer " + token
+        }
+      });
+
+      const contentType = response.headers.get("content-type") || "";
+      const isJson = contentType.includes("application/json");
+
+      // try to read body safely
+      let payload = null;
+      if (isJson) {
+        payload = await response.json().catch(() => null);
+      }
+
+      if (!response.ok) {
+        const serverMessage = payload?.message || (isJson ? JSON.stringify(payload) : await response.text().catch(() => ""));
+        const details = serverMessage ? `: ${serverMessage}` : "";
+        throw new Error(`Failed to fetch child info (${response.status})${details}`);
+      }
+
+      if (!payload || payload.success === false) {
+        throw new Error((payload && payload.message) || "Unknown error while loading child information");
+      }
+      return payload.child;
+    }
+
+    async function hydrateChildInfo(childId) {
+      if (!childId) {
+        renderChildSummary(null, null);
+        vaccineListCard.style.display = "none";
+        vaccineRows = [];
+        updateSaveButtonState();
+        return;
+      }
+
+      summaryCard.innerHTML = `
+        <div class="loading-state">
+          <i class="fas fa-spinner fa-spin"></i>
+          <p>Loading child details…</p>
+        </div>
+      `;
+      renderChildSummary(storedSummary, null);
+
+      try {
+        detailedChild = await fetchChildDetail(childId);
+        cachedChildId = childId;
+        localStorage.setItem("child_id", childId);
+        if (detailedChild) {
+          const summaryToStore = {
+            id: detailedChild.id,
+            name: detailedChild.name || "",
+            dob: detailedChild.dob || "",
+            gender: detailedChild.gender || "",
+            parent_name: detailedChild.parent_name || "",
+            parent_email: detailedChild.parent_email || "",
+            parent_phone: detailedChild.parent_phone || detailedChild.contact_number || "",
+            next_vaccine: detailedChild.next_vaccine || detailedChild.next_due_vaccine || "",
+            vaccination_status: detailedChild.vaccination_status || "",
+            updated_at: detailedChild.updated_at || detailedChild.last_updated || ""
+          };
+          storedSummary = summaryToStore;
+          try {
+            localStorage.setItem("selected_child_summary", JSON.stringify(summaryToStore));
+          } catch (error) {
+            console.warn("Unable to store child summary:", error);
+          }
+        }
+        renderChildSummary(storedSummary, detailedChild);
+        renderVaccineList(detailedChild);
+        msgEl.textContent = "";
+      } catch (error) {
+        console.error("Unable to load child details:", error);
+        summaryCard.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-circle"></i>
+            <h3>Couldn't load child details</h3>
+            <p>${error.message}</p>
+          </div>
+        `;
+        vaccineListCard.style.display = "none";
+        vaccineRows = [];
+        updateSaveButtonState();
+      }
+    }
+
+    function enableManualChildSelection() {
+      localStorage.removeItem("child_id");
+      localStorage.removeItem("selected_child_summary");
+      storedSummary = null;
+      detailedChild = null;
+      cachedChildId = null;
+      changeChildBtn.style.display = "none";
+      loadChildBtn.style.display = "inline-flex";
+      childIdInput.removeAttribute("readonly");
+      childIdInput.value = "";
+      renderChildSummary(null, null);
+      vaccineListCard.style.display = "none";
+      vaccineList.innerHTML = "";
+      vaccineRows = [];
+      updateSaveButtonState();
+      msgEl.textContent = "";
+    }
+
+    changeChildBtn.addEventListener("click", enableManualChildSelection);
+    loadChildBtn.addEventListener("click", async () => {
+      const childId = childIdInput.value.trim();
+      if (!childId) {
+        msgEl.textContent = "Enter a child ID to load records.";
+        return;
+      }
+      msgEl.textContent = "";
+      await hydrateChildInfo(childId);
+    });
+    childIdInput.addEventListener("keydown", async event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        loadChildBtn.click();
+      }
+    });
+
+    async function initialiseForm() {
+      if (cachedChildId) {
+        childIdInput.value = cachedChildId;
+        childIdInput.setAttribute("readonly", "readonly");
+        changeChildBtn.style.display = "inline-flex";
+        loadChildBtn.style.display = "none";
+        await hydrateChildInfo(cachedChildId);
+      } else {
+        renderChildSummary(null, null);
+      }
+    }
+
+    async function saveVaccineBatch() {
+      const childId = cachedChildId || childIdInput.value.trim();
+      if (!childId) {
+        msgEl.textContent = "Select a child before saving.";
+        return;
+      }
+
+      const updates = vaccineRows.filter(row => row.dirty);
+      if (updates.length === 0) {
+        msgEl.textContent = "No changes to save.";
+        return;
+      }
+
+      // Client-side validation: ensure completed vaccines have a date
+      const missingDates = updates.filter(r => r.status === 'completed' && (!r.date || r.date.trim() === '')).map(r => r.name);
+      if (missingDates.length > 0) {
+        msgEl.textContent = "Please provide dates for these vaccines before saving: " + missingDates.join(', ');
+        return;
+      }
+
+      saveVaccinesBtn.disabled = true;
+      saveVaccinesBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+      msgEl.textContent = "Saving updates...";
+
+      const results = [];
+      for (const row of updates) {
+        const payload = {
+          vaccine_name: row.name,
+          status: row.status
+        };
+        if (row.status === "completed" && row.date) {
+          payload.date_given = row.date;
+        }
+        try {
+          const response = await fetch(`${API_BASE}/workers/children/${childId}/vaccination`, {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + token,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const contentType = response.headers.get("content-type") || "";
+          const isJson = contentType.includes("application/json");
+          const data = isJson ? await response.json().catch(() => ({})) : null;
+
+          if (!response.ok) {
+            const serverMessage = data?.message || (isJson ? JSON.stringify(data) : await response.text().catch(() => ""));
+            results.push({ ok: false, message: serverMessage || `HTTP ${response.status}`, status: response.status, row });
+          } else {
+            const ok = data ? !!data.success : true;
+            results.push({ ok, message: data?.message, status: response.status, row });
+          }
+        } catch (error) {
+          results.push({ ok: false, message: error.message || "Network error", row });
+        }
+      }
+
+      if (results.some(entry => !entry.ok)) {
+        const message = results
+          .filter(entry => !entry.ok)
+          .map(entry => `${entry.row.name}: ${entry.message || `HTTP ${entry.status || "error"}`}`)
+          .join("\n");
+        msgEl.textContent = "Some updates failed:\n" + message;
+      } else {
+        msgEl.textContent = "✅ Vaccination statuses updated.";
+      }
+
+      try {
+        await hydrateChildInfo(childId);
+        localStorage.setItem("children_refresh_required", "true");
+      } catch (error) {
+        console.error("Refresh failed:", error);
+      } finally {
+        saveVaccinesBtn.disabled = false;
+        saveVaccinesBtn.innerHTML = "Save Changes";
+      }
+    }
+
+    saveVaccinesBtn.addEventListener("click", saveVaccineBatch);
+
+    initialiseForm();
+  </script>
+
+</body>
+</html>
+

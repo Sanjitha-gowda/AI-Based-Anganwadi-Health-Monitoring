@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChotaSuraksha - Help</title>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="help-page">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <img src="../assests/round.png" alt="Logo" class="logo-img">
+        <span>ChotaSuraksha</span>
+      </div>
+      <div class="nav-links">
+        <a href="home.html"><i class="fas fa-home"></i> Home</a>
+        <a href="parent-dashboard.html" id="parentDash" style="display:none;"><i class="fas fa-dashboard"></i> Parent Dashboard</a>
+        <a href="anganwadi-dashboard.html" id="workerDash" style="display:none;"><i class="fas fa-user-md"></i> Anganwadi Dashboard</a>
+        <a href="vaccine-schedule.html"><i class="fas fa-calendar-alt"></i> Schedule</a>
+        <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="help.html" class="active"><i class="fas fa-question-circle"></i> Help</a>
+        <a href="logout.html" class="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dashboard-wrapper">
+    <!-- Header Section -->
+    <div class="welcome-section" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+      <div class="welcome-content">
+        <h1>Help & Support ❓</h1>
+        <p>Get answers to your questions and learn how to use ChotaSuraksha effectively</p>
+      </div>
+    </div>
+
+    <!-- Quick Help Cards -->
+    <div class="section-header">
+      <h2><i class="fas fa-lightbulb"></i> Quick Help</h2>
+      <p>Common topics and frequently asked questions</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card stat-primary">
+        <div class="stat-icon">
+          <i class="fas fa-book"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Getting Started</h3>
+          <p>Learn the basics of using ChotaSuraksha</p>
+        </div>
+      </div>
+      <div class="stat-card stat-success">
+        <div class="stat-icon">
+          <i class="fas fa-syringe"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Vaccination Info</h3>
+          <p>Understand vaccines and schedules</p>
+        </div>
+      </div>
+      <div class="stat-card stat-warning">
+        <div class="stat-icon">
+          <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Account Help</h3>
+          <p>Manage your account and profile</p>
+        </div>
+      </div>
+      <div class="stat-card stat-info">
+        <div class="stat-icon">
+          <i class="fas fa-headset"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Contact Support</h3>
+          <p>Get in touch with our team</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="section-header" style="margin-top: 50px;">
+      <h2><i class="fas fa-question-circle"></i> Frequently Asked Questions</h2>
+      <p>Find answers to common questions</p>
+    </div>
+
+    <div class="faq-container">
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-down"></i>
+          <h3>How do I add my child to the system?</h3>
+        </div>
+        <div class="faq-answer">
+          <p>Go to your Parent Dashboard and click on "Add Child" button. Fill in your child's details including name, date of birth, and other required information. The system will automatically create a vaccination schedule based on your child's age.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-down"></i>
+          <h3>How do I view my child's vaccination schedule?</h3>
+        </div>
+        <div class="faq-answer">
+          <p>Navigate to the "Vaccine Schedule" page from the navigation menu. You can also view individual schedules for each child from the Parent Dashboard by clicking on "Schedule" for a specific child.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-down"></i>
+          <h3>Will I receive reminders for upcoming vaccinations?</h3>
+        </div>
+        <div class="faq-answer">
+          <p>Yes! The system sends automatic reminders for upcoming vaccinations. You can enable browser notifications from the Notifications page. You'll receive alerts before important vaccination dates.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-down"></i>
+          <h3>What vaccines are included in the schedule?</h3>
+        </div>
+        <div class="faq-answer">
+          <p>Our schedule follows the National Immunization Schedule and includes all essential vaccines like BCG, OPV, DPT, Hepatitis B, Measles, and booster doses. View the complete schedule on the Schedule page.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-down"></i>
+          <h3>How do I update my child's vaccination record?</h3>
+        </div>
+        <div class="faq-answer">
+          <p>Go to your child's details page and click on "Update Vaccination". You can mark vaccines as completed and add the date when they were administered. Your Anganwadi worker can also update records.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-down"></i>
+          <h3>Who can I contact for support?</h3>
+        </div>
+        <div class="faq-answer">
+          <p>You can contact your local Anganwadi worker for immediate assistance. For technical support, email us at support@chotasuraksha.org or use the chatbot below to get instant answers.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chatbot Section -->
+    <div class="section-header" style="margin-top: 50px;">
+      <h2><i class="fas fa-robot"></i> Ask ChotaSuraksha Assistant</h2>
+      <p>Get instant answers to your questions</p>
+    </div>
+
+    <div class="chatbot-container">
+      <div class="chatbot-shell">
+        <div class="chat-header">
+          <h4>ChotaSuraksha Assistant</h4>
+          <div class="chat-status">Online • replies instantly</div>
+        </div>
+
+        <div id="chat-window" class="chat-window" role="log" aria-live="polite">
+          <div class="bot-message">
+            <div class="message-icon">
+              <i class="fas fa-robot"></i>
+            </div>
+            <div class="message-content">
+              <p>Hello! 👋 I'm your ChotaSuraksha Assistant. Try a suggestion below or ask anything about vaccines, schedules, or using the site.</p>
+              <span class="message-time">now</span>
+            </div>
+          </div>
+          <div class="chat-empty" id="chat-empty" style="display:none">No messages yet — say hi!</div>
+        </div>
+
+        <!-- Suggestions removed per request -->
+        <div class="chat-suggestions" id="chat-suggestions" aria-hidden="true" style="display:none"></div>
+
+        <div class="chat-input">
+          <input type="text" id="user-input" placeholder="Type your question here..." onkeypress="handleKeyPress(event)" aria-label="Type your message" />
+          <button id="send-btn" onclick="sendMessage()" class="btn btn-primary" aria-label="Send message">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Information -->
+    <div class="section-header" style="margin-top: 50px;">
+      <h2><i class="fas fa-envelope"></i> Contact Information</h2>
+      <p>Reach out to us for additional support</p>
+    </div>
+
+    <div class="info-cards-grid">
+      <div class="info-card info-primary">
+        <div class="info-icon">
+          <i class="fas fa-envelope"></i>
+        </div>
+        <h3>Email Support</h3>
+        <p>support@chotasuraksha.org</p>
+      </div>
+      <div class="info-card info-success">
+        <div class="info-icon">
+          <i class="fas fa-phone"></i>
+        </div>
+        <h3>Helpline</h3>
+        <p>Contact your local Anganwadi center</p>
+      </div>
+      <div class="info-card info-warning">
+        <div class="info-icon">
+          <i class="fas fa-clock"></i>
+        </div>
+        <h3>Response Time</h3>
+        <p>We typically respond within 24 hours</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 ChotaSuraksha. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    const role = localStorage.getItem("role");
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    // Show appropriate dashboard link
+    if (role === "parent") {
+      document.getElementById("parentDash").style.display = "flex";
+    } else if (role === "worker") {
+      document.getElementById("workerDash").style.display = "flex";
+    }
+
+    // FAQ Toggle
+    document.querySelectorAll('.faq-question').forEach(question => {
+      question.addEventListener('click', () => {
+        const item = question.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const icon = question.querySelector('i');
+
+        const open = item.classList.contains('active');
+        if (!open) {
+          // open
+          item.classList.add('active');
+          // make visible before animating height
+          answer.style.visibility = 'visible';
+          // force a reflow so the transition is applied reliably
+          void answer.offsetWidth;
+          answer.style.opacity = '1';
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+          icon.style.transform = 'rotate(180deg)';
+        } else {
+          // close
+          item.classList.remove('active');
+          answer.style.maxHeight = '0';
+          answer.style.opacity = '0';
+          icon.style.transform = 'rotate(0deg)';
+          // hide after transition finishes
+          setTimeout(() => {
+            if (!item.classList.contains('active')) answer.style.visibility = 'hidden';
+          }, 320);
+        }
+      });
+    });
+
+    // Ensure all answers are collapsed on load to avoid flicker
+    document.querySelectorAll('.faq-answer').forEach(a => {
+      a.style.maxHeight = '0';
+      a.style.opacity = '0';
+      a.style.visibility = 'hidden';
+    });
+
+    function handleKeyPress(event) {
+      if (event.key === 'Enter') {
+        sendMessage();
+      }
+    }
+
+    // Helper: append message nodes
+    function appendMessage({who = 'bot', text = '', time = 'now'}){
+      const chatWindow = document.getElementById('chat-window');
+      const msg = document.createElement('div');
+      msg.className = who === 'user' ? 'user-message' : 'bot-message';
+
+      const iconHtml = who === 'user'
+        ? `<div class="message-icon"><i class="fas fa-user"></i></div>`
+        : `<div class="message-icon"><i class="fas fa-robot"></i></div>`;
+
+      const contentHtml = `
+        <div class="message-content">
+          <p>${text}</p>
+          <span class="message-time">${time}</span>
+        </div>`;
+
+      if (who === 'user'){
+        msg.innerHTML = contentHtml + iconHtml;
+      } else {
+        msg.innerHTML = iconHtml + contentHtml;
+      }
+
+      // hide the empty placeholder
+      const empty = document.getElementById('chat-empty'); if (empty) empty.style.display = 'none';
+
+      chatWindow.appendChild(msg);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("user-input");
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      const now = new Date();
+      const timeLabel = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+      appendMessage({who:'user', text:userText, time:timeLabel});
+
+      // simple rule-based bot reply (demo)
+      const lowerText = userText.toLowerCase();
+      let botResponse = "🤔 I'm still learning! Try asking about 'schedule', 'contact', 'BCG', 'MMR', 'add child', or 'notifications'.";
+
+      if (lowerText.includes("schedule")) {
+        botResponse = "📅 You can view the full vaccination schedule on the Schedule page. The schedule includes all vaccines from birth to 10 years.";
+      } else if (lowerText.includes("contact") || lowerText.includes("support")) {
+        botResponse = "📞 Contact your local Anganwadi worker or email support@chotasuraksha.org for technical support.";
+      } else if (lowerText.includes("hello") || lowerText.includes("hi")) {
+        botResponse = "👋 Hi! Ask me about schedules, reminders, or how to add a child.";
+      } else if (lowerText.includes("add child")) {
+        botResponse = "👶 To add a child, go to the Parent Dashboard and click 'Add Child'. Enter the child's details and save.";
+      } else if (lowerText.includes("notification") || lowerText.includes("reminder")) {
+        botResponse = "🔔 Enable reminders on the Notifications page. We'll send alerts before upcoming vaccinations.";
+      }
+
+      // simulate slight typing delay
+      setTimeout(()=>{
+        appendMessage({who:'bot', text:botResponse, time:new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})});
+      }, 350);
+
+      input.value = '';
+      input.focus();
+    }
+
+    // wire up suggestion buttons
+    document.addEventListener('click', (e)=>{
+      if (e.target && e.target.classList && e.target.classList.contains('suggest-btn')){
+        const text = e.target.textContent.trim();
+        const map = {
+          'View Schedule': 'Show me the vaccine schedule',
+          'Add Child': 'How do I add a child?',
+          'Enable Notifications': 'How do I enable notifications?'
+        };
+        const question = map[text] || text;
+        document.getElementById('user-input').value = question;
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>

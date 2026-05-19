@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notifications - ChotaSuraksha</title>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="notifications-page">
+
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <img src="../assests/round.png" alt="Logo" class="logo-img">
+        <span>ChotaSuraksha</span>
+      </div>
+      <div class="nav-links">
+        <a href="home.html"><i class="fas fa-home"></i> Home</a>
+        <a href="#" id="dashboardLink" style="display:none;"><i class="fas fa-dashboard"></i> Dashboard</a>
+        <a href="vaccine-schedule.html"><i class="fas fa-calendar-alt"></i> Schedule</a>
+        <a href="notifications.html" class="active"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="help.html"><i class="fas fa-question-circle"></i> Help</a>
+        <a href="logout.html" class="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dashboard-wrapper">
+    <!-- Header Section -->
+    <div class="welcome-section" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+      <div class="welcome-content">
+        <h1>Your Notifications 🔔</h1>
+        <p>Stay updated with important vaccination reminders and updates</p>
+      </div>
+      <div class="quick-actions">
+        <button onclick="enableNotifications()" class="quick-action-btn">
+          <i class="fas fa-bell-slash"></i>
+          <span>Enable Notifications</span>
+        </button>
+        <button onclick="markAllRead()" class="quick-action-btn">
+          <i class="fas fa-check-double"></i>
+          <span>Mark All Read</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Notifications List header removed (merged into banner) -->
+
+    <div class="notifications-container" id="notify-box">
+      <!-- Notifications will be loaded here -->
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="empty-notifications" style="display: none;">
+      <div class="empty-icon">
+        <i class="fas fa-bell-slash"></i>
+      </div>
+      <h3>No Notifications</h3>
+      <p>You're all caught up! New notifications will appear here.</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 ChotaSuraksha. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const role = localStorage.getItem("role");
+    const token = localStorage.getItem("token");
+    const API_BASE = 'http://127.0.0.1:5000';
+
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    // Show dashboard link appropriate for the logged-in role
+    const dashboardLink = document.getElementById('dashboardLink');
+    if (dashboardLink) {
+      if (role === 'parent') {
+        dashboardLink.style.display = 'flex';
+        dashboardLink.href = 'parent-dashboard.html';
+      } else if (role === 'worker') {
+        dashboardLink.style.display = 'flex';
+        dashboardLink.href = 'anganwadi-dashboard.html';
+        // Add a quick "Send Reminders" button for workers
+        const quick = document.querySelector('.quick-actions');
+        if (quick) {
+          const btn = document.createElement('button');
+          btn.className = 'quick-action-btn';
+          btn.textContent = 'Send Reminders Now';
+          btn.onclick = manualSendReminders;
+          quick.insertBefore(btn, quick.firstChild);
+        }
+      }
+    }
+
+    // Fallback demo notifications
+    const demoNotifications = [
+      { message:"💉 Polio dose due on Oct 25", date:"2025-10-20", type:"upcoming", read:false },
+      { message:"✅ DPT booster taken successfully", date:"2025-08-15", type:"completed", read:true },
+      { message:"📅 Vaccination camp on Nov 5 at Anganwadi Center", date:"2025-11-01", type:"info", read:false },
+      { message:"⚠️ Measles vaccine scheduled for next week", date:"2025-10-18", type:"reminder", read:false }
+    ];
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      try { const date = new Date(dateStr); return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch(e){ return dateStr; }
+    }
+
+    function getNotificationIcon(type) {
+      switch(type) {
+        case 'upcoming': return 'fas fa-clock';
+        case 'completed': return 'fas fa-check-circle';
+        case 'reminder': return 'fas fa-exclamation-triangle';
+        case 'info': return 'fas fa-info-circle';
+        default: return 'fas fa-bell';
+      }
+    }
+
+    function getNotificationClass(type) {
+      switch(type) {
+        case 'upcoming': return 'notification-warning';
+        case 'completed': return 'notification-success';
+        case 'reminder': return 'notification-info';
+        case 'info': return 'notification-primary';
+        default: return 'notification-default';
+      }
+    }
+
+    // Build notifications dynamically based on role
+    async function loadNotifications() {
+      try {
+        if (role === 'parent') {
+          // Load this parent's children and upcoming vaccines
+          const res = await fetch(`${API_BASE}/parents/children`, { headers: { 'Authorization': 'Bearer ' + token } });
+          if (!res.ok) throw new Error('Failed to load children');
+          const payload = await res.json();
+          if (!payload.success) throw new Error(payload.message || 'No children');
+          const children = payload.children || [];
+          const notifications = [];
+          for (const c of children) {
+            // Get child details (includes upcoming vaccines)
+            try {
+              const creq = await fetch(`${API_BASE}/parents/children/${c.id}`, { headers: { 'Authorization': 'Bearer ' + token } });
+              if (!creq.ok) continue;
+              const cjson = await creq.json();
+              if (!cjson.success) continue;
+              const child = cjson.child;
+              const upcoming = child.upcoming || [];
+              upcoming.forEach(v => {
+                const msg = `🔔 ${child.name}: ${v.vaccine_name} due on ${v.due_date}`;
+                notifications.push({ message: msg, date: v.due_date, type: 'upcoming', read: false });
+              });
+            } catch (e) {
+              console.warn('child detail fetch failed', e);
+            }
+          }
+          if (notifications.length === 0) renderFromList(demoNotifications);
+          else renderFromList(notifications);
+        } else if (role === 'worker') {
+          // For workers, show upcoming counts per child and allow manual send
+          const res = await fetch(`${API_BASE}/workers/children/all`, { headers: { 'Authorization': 'Bearer ' + token } });
+          if (!res.ok) throw new Error('Failed to load children');
+          const payload = await res.json();
+          if (!payload.success) throw new Error(payload.message || 'Failed');
+          const children = payload.children || [];
+          const notifications = [];
+          children.forEach(c => {
+            if ((c.upcoming_count || c.upcoming_count === 0) && c.upcoming_count > 0) {
+              notifications.push({ message: `🔔 ${c.name}: ${c.upcoming_count} upcoming vaccine(s)`, date: c.updated_at || c.created_at, type:'upcoming', read:false });
+            }
+            if ((c.overdue_count||0) > 0) {
+              notifications.push({ message: `⚠️ ${c.name}: ${c.overdue_count} overdue vaccine(s)`, date: c.updated_at || c.created_at, type:'reminder', read:false });
+            }
+          });
+          if (notifications.length === 0) renderFromList(demoNotifications);
+          else renderFromList(notifications);
+        } else {
+          renderFromList(demoNotifications);
+        }
+      } catch (err) {
+        console.error('Could not load notifications:', err);
+        renderFromList(demoNotifications);
+      }
+    }
+
+    function renderFromList(list) {
+      const box = document.getElementById("notify-box");
+      const emptyState = document.getElementById("empty-notifications");
+      if (!list || list.length === 0) { box.style.display='none'; emptyState.style.display='block'; return; }
+      box.innerHTML = '';
+      box.style.display = 'block'; emptyState.style.display='none';
+      list.forEach((n, idx) => {
+        const notification = document.createElement('div');
+        notification.className = `notification-card ${getNotificationClass(n.type)} ${n.read ? 'read' : 'unread'}`;
+        notification.innerHTML = `
+          <div class="notification-icon"><i class="${getNotificationIcon(n.type)}"></i></div>
+          <div class="notification-content">
+            <p class="notification-message">${n.message}</p>
+            <span class="notification-date">${formatDate(n.date)}</span>
+          </div>
+          ${!n.read ? '<div class="notification-badge"></div>' : ''}
+        `;
+        notification.onclick = () => { notification.classList.remove('unread'); notification.classList.add('read'); };
+        box.appendChild(notification);
+      });
+    }
+
+    async function manualSendReminders(){
+      if (!confirm('Send vaccine reminders now? This will trigger SMS to parents for vaccines due in 3 days.')) return;
+      try{
+        const res = await fetch(`${API_BASE}/notifications/send-reminders`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }});
+        const json = await res.json().catch(()=>({success:false,message:'No response'}));
+        if(res.ok && json.success){ alert(`✅ ${json.message || 'Reminders sent'}`); } else { alert('❌ Failed: '+(json.message||res.statusText)); }
+      }catch(e){ console.error(e); alert('❌ Error sending reminders'); }
+    }
+
+    function markAllRead() {
+      // just clear badges visually
+      document.querySelectorAll('.notification-card.unread').forEach(el=>{ el.classList.remove('unread'); el.classList.add('read'); });
+    }
+
+    function enableNotifications() {
+      if ("Notification" in window) {
+        if (Notification.permission === "granted") {
+          alert("Notifications are already enabled!");
+        } else if (Notification.permission !== "denied") {
+          Notification.requestPermission().then(permission => {
+            if (permission === "granted") {
+              alert("✅ Notifications enabled! You'll receive timely reminders.");
+            } else {
+              alert("Notifications permission denied.");
+            }
+          });
+        } else {
+          alert("Notifications are blocked. Please enable them in your browser settings.");
+        }
+      } else {
+        alert("Browser notifications are not supported on this device.");
+      }
+    }
+
+    // Initialize
+    loadNotifications();
+  </script>
+
+</body>
+</html>

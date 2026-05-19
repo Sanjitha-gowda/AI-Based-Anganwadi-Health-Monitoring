@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>View Children - ChotaSuraksha</title>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+</head>
+
+<body>
+
+  <div class="navbar">
+    <div class="logo">ChotaSuraksha</div>
+    <div class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="anganwadi-dashboard.html">Dashboard</a>
+      <a href="logout.html" class="logout">Logout</a>
+    </div>
+  </div>
+
+  <section class="dashboard">
+    <h1>All Children 👶</h1>
+    <div id="childList">Loading...</div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 ChotaSuraksha. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+
+    if (role !== "worker") {
+      window.location.href = "login.html";
+    }
+
+    async function loadChildren() {
+      const box = document.getElementById("childList");
+      try {
+        const res = await fetch("http://127.0.0.1:5000/worker/children", {
+          headers: {
+            "Authorization": "Bearer " + token
+          }
+        });
+
+        const data = await res.json();
+        box.innerHTML = "";
+
+        data.children.forEach(c => {
+          box.innerHTML += `
+            <div class="card">
+              <h3>${c.name}</h3>
+              <p>DOB: ${c.dob}</p>
+              <p>Parent: ${c.parent_email}</p>
+            </div>
+          `;
+        });
+
+      } catch {
+        box.innerHTML = "<p>Error loading children</p>";
+      }
+    }
+
+    loadChildren();
+  </script>
+
+</body>
+</html>

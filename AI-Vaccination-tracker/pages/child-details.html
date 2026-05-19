@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Child Details - ChotaSuraksha</title>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #f0f4f8 0%, #e0e7ef 100%);
+      min-height: 100vh;
+    }
+    
+    .dashboard {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+    
+    .dashboard h1 {
+      font-size: 2.5rem;
+      color: #1e293b;
+      margin-bottom: 30px;
+      text-align: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .dashboard h2 {
+      font-size: 1.8rem;
+      color: #1e293b;
+      margin: 40px 0 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+    }
+    
+    /* Child Info Card */
+    #child-info {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    #child-info::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: float 20s infinite linear;
+    }
+    
+    @keyframes float {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+    
+    #child-info h3 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    #child-info .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    #child-info .info-item {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    #child-info .info-item strong {
+      display: block;
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-bottom: 5px;
+    }
+    
+    #child-info .info-item span {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    /* Growth Info Card */
+    #growth-info {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+    }
+    
+    #growth-info .growth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    
+    #growth-info .growth-item {
+      text-align: center;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    #growth-info .growth-item i {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+    
+    #growth-info .growth-item .value {
+      font-size: 1.8rem;
+      font-weight: bold;
+      display: block;
+      margin: 10px 0;
+    }
+    
+    #growth-info .growth-item .label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    
+    /* Vaccine Cards */
+    .vaccine-item {
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .vaccine-item:hover {
+      transform: translateX(5px);
+    }
+    
+    .vaccine-item .vaccine-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      flex-shrink: 0;
+    }
+    
+    .vaccine-item.pending .vaccine-icon {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+    
+    .vaccine-item.overdue .vaccine-icon {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+    
+    .vaccine-item.completed .vaccine-icon {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    
+    .vaccine-item .vaccine-content {
+      flex: 1;
+    }
+    
+    .vaccine-item .vaccine-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+    
+    .vaccine-item .vaccine-date {
+      color: #64748b;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .vaccine-item .vaccine-status {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-top: 8px;
+    }
+    
+    .vaccine-item.pending .vaccine-status {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    
+    .vaccine-item.overdue .vaccine-status {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .vaccine-item.completed .vaccine-status {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    /* Prediction Card */
+    #prediction {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+    }
+    
+    #prediction .prediction-content {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    #prediction .prediction-icon {
+      font-size: 3rem;
+    }
+    
+    #prediction .prediction-text {
+      flex: 1;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #64748b;
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+    
+    @media (max-width: 768px) {
+      .dashboard h1 {
+        font-size: 2rem;
+      }
+      
+      .info-grid, .growth-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* Layout improvements */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+      align-items: start;
+    }
+    .main-col { min-width: 0; }
+    .side-col { position: relative; }
+    .profile-avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#fff 0%, rgba(255,255,255,0.2) 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: #334155;
+      box-shadow: 0 6px 18px rgba(16,24,40,0.12);
+    }
+    .child-header {
+      display:flex; align-items:center; gap:18px; justify-content:space-between;
+    }
+    .child-actions { display:flex; gap:10px; align-items:center; }
+    .btn-ghost { background: transparent; border: 1px solid rgba(16,24,40,0.06); padding:8px 12px; border-radius:8px; cursor:pointer; }
+    .badge { padding:6px 10px; border-radius:999px; font-weight:700; font-size:0.85rem; display:inline-block; }
+    .badge--good { background:#d1fae5; color:#065f46; }
+    .badge--warn { background:#fff7ed; color:#92400e; }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .side-col { order: 2; }
+      .main-col { order: 1; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ✅ NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <img src="../assests/round.png" alt="Logo" class="logo-img">
+        <span>ChotaSuraksha</span>
+      </div>
+      <div class="nav-links" id="nav-links">
+        <a href="home.html"><i class="fas fa-home"></i> Home</a>
+        <a href="#" id="back-link" class="active"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <a href="logout.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="dashboard">
+    <h1>Child Details 👶</h1>
+
+    <div class="layout">
+      <div class="main-col">
+        <div id="child-info" class="card">
+          <div class="child-header">
+            <div style="display:flex; gap:16px; align-items:center;">
+              <div class="profile-avatar"><i class="fas fa-child"></i></div>
+              <div>
+                <h3 style="margin:0; font-size:1.6rem;">Loading…</h3>
+                <div style="margin-top:6px; color:rgba(255,255,255,0.9); font-weight:600;">ID • DOB • Age</div>
+              </div>
+            </div>
+            <div class="child-actions">
+              <button class="btn-ghost" onclick="loadChildDetails()"><i class="fas fa-sync-alt"></i> Refresh</button>
+              <button class="btn" onclick="window.print()" style="background:#64748b;color:#fff;border:none;padding:8px 12px;border-radius:8px;"><i class="fas fa-print"></i> Print</button>
+            </div>
+          </div>
+          <div style="margin-top:20px;" class="info-grid">
+            <div class="info-item">
+              <strong><i class="fas fa-id-card"></i> Child ID</strong>
+              <span id="ci-id">—</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-birthday-cake"></i> Date of Birth</strong>
+              <span id="ci-dob">—</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-user"></i> Parent</strong>
+              <span id="ci-parent">—</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-phone"></i> Contact</strong>
+              <span id="ci-contact">—</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-clock"></i> Last Updated</strong>
+              <span id="ci-updated">—</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-calendar-check"></i> Next Vaccine</strong>
+              <span id="ci-next">—</span>
+            </div>
+          </div>
+        </div>
+
+        <h2 style="margin-top:8px;"><i class="fas fa-chart-line"></i> Growth Status</h2>
+        <div id="growth-info" class="card">
+          <div class="growth-grid">
+            <div class="growth-item"><i class="fas fa-ruler-vertical"></i><span class="value">—</span><span class="label">Height</span></div>
+            <div class="growth-item"><i class="fas fa-weight"></i><span class="value">—</span><span class="label">Weight</span></div>
+            <div class="growth-item"><i class="fas fa-circle"></i><span class="value">—</span><span class="label">Head Circ.</span></div>
+            <div class="growth-item"><i class="fas fa-heart"></i><span class="value">—</span><span class="label">Status</span></div>
+          </div>
+        </div>
+
+        <h2 style="margin-top:8px;"><i class="fas fa-calendar-alt"></i> Monthly Growth Records</h2>
+        <div id="growth-records" class="card">
+          <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading growth records…</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-col">
+        <h2><i class="fas fa-brain"></i> Health Insights</h2>
+        <div id="prediction" class="card">
+          <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Calculating insights…</p>
+          </div>
+        </div>
+
+        <h2 style="margin-top:16px;"><i class="fas fa-syringe"></i> Upcoming Vaccines</h2>
+        <div id="upcoming-vaccines" class="card">
+          <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading upcoming vaccines…</p>
+          </div>
+        </div>
+
+        <h2 style="margin-top:16px;"><i class="fas fa-history"></i> Vaccination History</h2>
+        <div id="vaccine-history" class="card">
+          <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading vaccination history…</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+  </section>
+
+  <footer>
+    <p>&copy; 2025 ChotaSuraksha. All rights reserved.</p>
+  </footer>
+
+  <!-- Modal for Editing Health Details -->
+  <div id="editHealthModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+      <h2 style="margin-top: 0; color: #667eea;"><i class="fas fa-heartbeat"></i> Update Health Details</h2>
+      <form id="healthForm" onsubmit="saveHealthDetails(event)">
+        <div style="margin-bottom: 15px;">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Height (cm)</label>
+          <input type="number" id="editHeight" step="0.1" min="0" placeholder="Enter height in cm" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Weight (kg)</label>
+          <input type="number" id="editWeight" step="0.1" min="0" placeholder="Enter weight in kg" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Growth Status</label>
+          <select id="editGrowthStatus" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+            <option value="Healthy">Healthy</option>
+            <option value="Underweight">Underweight</option>
+            <option value="Overweight">Overweight</option>
+            <option value="Normal">Normal</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn" style="flex: 1; background: #10b981; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer;">
+            <i class="fas fa-save"></i> Save
+          </button>
+          <button type="button" onclick="closeEditHealthModal()" class="btn" style="flex: 1; background: #64748b; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer;">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal for Editing Parent Contact -->
+  <div id="editParentContactModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;" class="modal-flex">
+    <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+      <h2 style="margin-top: 0; color: #667eea;"><i class="fas fa-phone"></i> Update Parent Contact</h2>
+      <form id="parentContactForm" onsubmit="saveParentContact(event)">
+        <div style="margin-bottom: 15px;">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Parent Email</label>
+          <input type="email" id="editParentEmail" placeholder="Enter parent email" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Parent Phone</label>
+          <input type="tel" id="editParentPhone" placeholder="Enter parent phone number" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+        </div>
+        <div id="parentContactError" style="color: #dc2626; margin-bottom: 15px; display: none;"></div>
+        <div id="parentContactSuccess" style="color: #059669; margin-bottom: 15px; display: none;"></div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn" style="flex: 1; background: #10b981; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer;">
+            <i class="fas fa-save"></i> Save
+          </button>
+          <button type="button" onclick="closeEditParentContactModal()" class="btn" style="flex: 1; background: #64748b; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer;">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal for Adding Monthly Growth Record -->
+  <div id="addGrowthRecordModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 30px; border-radius: 20px; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto;">
+      <h2 style="margin-top: 0; color: #667eea;"><i class="fas fa-chart-line"></i> Add Monthly Growth Record</h2>
+      <form id="growthRecordForm" onsubmit="saveGrowthRecord(event)">
+        <div style="margin-bottom: 15px;">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Record Date</label>
+          <input type="date" id="growthRecordDate" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;" value="">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+          <div>
+            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Height (cm)</label>
+            <input type="number" id="growthHeight" step="0.1" min="0" placeholder="Height" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+          </div>
+          <div>
+            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Weight (kg)</label>
+            <input type="number" id="growthWeight" step="0.1" min="0" placeholder="Weight" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+          <div>
+            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Head Circumference (cm)</label>
+            <input type="number" id="growthHeadCirc" step="0.1" min="0" placeholder="Head Circumference" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+          </div>
+          <div>
+            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Growth Status</label>
+            <select id="growthStatusSelect" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+              <option value="">Select Status</option>
+              <option value="Healthy">Healthy</option>
+              <option value="Normal">Normal</option>
+              <option value="Underweight">Underweight</option>
+              <option value="Overweight">Overweight</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom: 15px;">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Notes</label>
+          <textarea id="growthNotes" rows="3" placeholder="Additional notes about this growth record..." style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: inherit; resize: vertical;"></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn" style="flex: 1; background: #10b981; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer;">
+            <i class="fas fa-save"></i> Save Record
+          </button>
+          <button type="button" onclick="closeAddGrowthRecordModal()" class="btn" style="flex: 1; background: #64748b; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer;">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal for Updating Vaccination Status -->
+  <div id="updateVaccineModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+      <h2 style="margin-top: 0; color: #667eea;"><i class="fas fa-syringe"></i> Update Vaccination Status</h2>
+      <form id="vaccineForm" onsubmit="saveVaccineStatus(event)">
+        <input type="hidden" id="modalVaccineName">
+        <div style="margin-bottom: 15px;">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Vaccine Name</label>
+          <input type="text" id="modalVaccineNameDisplay" readonly style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; background: #f1f5f9;">
+        </div>
+        <div style="margin-bottom: 15px;">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Status</label>
+          <select id="modalVaccineStatus" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+            <option value="completed">✅ Completed</option>
+            <option value="missed">❌ Missed</option>
+            <option value="pending">⏳ Pending</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 15px;" id="dateGivenContainer">
+          <label style="display: block; margin-bottom: 5px; font-weight: 600;">Date Given</label>
+          <input type="date" id="modalDateGiven" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn" style="flex: 1; background: #10b981; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer;">
+            <i class="fas fa-save"></i> Save
+          </button>
+          <button type="button" onclick="closeUpdateVaccineModal()" class="btn" style="flex: 1; background: #64748b; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer;">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+    const childId = localStorage.getItem("child_id");
+    const API_BASE = "http://127.0.0.1:5000"; // single source of truth for API base
+    const viewAs = localStorage.getItem("view_as");
+
+    if (!token || (role !== "parent" && role !== "worker")) {
+      window.location.href = "login.html";
+    }
+
+    if (!childId) {
+      alert("No child selected");
+      if (role === "worker") {
+        window.location.href = "anganwadi-dashboard.html";
+      } else {
+        window.location.href = "parent-dashboard.html";
+      }
+    }
+    
+    // Determine API endpoint based on role
+    const apiEndpoint = role === "worker" 
+      ? `${API_BASE}/workers/children/${childId}`
+      : `${API_BASE}/parents/children/${childId}`;
+    
+    // Update back link based on role
+    const backLink = document.getElementById("back-link");
+    if (backLink) {
+      backLink.href = role === "worker" ? "anganwadi-dashboard.html" : "parent-dashboard.html";
+    }
+
+    function calculateAge(dob) {
+      if (!dob) return "N/A";
+      const birthDate = new Date(dob);
+      const today = new Date();
+      let years = today.getFullYear() - birthDate.getFullYear();
+      let months = today.getMonth() - birthDate.getMonth();
+      
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      
+      if (years > 0) {
+        return `${years} year${years > 1 ? 's' : ''} ${months} month${months !== 1 ? 's' : ''}`;
+      } else {
+        return `${months} month${months !== 1 ? 's' : ''}`;
+      }
+    }
+
+    // Small helper to escape HTML in dynamic text
+    function escapeHtml(str) {
+      if (!str && str !== 0) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function loadChildDetails() {
+      try {
+        console.log("Loading child details","apiEndpoint:", apiEndpoint, "token:", token);
+        const res = await fetch(apiEndpoint, {
+          headers: { 
+            "Authorization": "Bearer " + token 
+          }
+        });
+
+        if (!res.ok) {
+          const txt = await res.text().catch(() => res.statusText || '');
+          throw new Error(`Failed to fetch child details: ${res.status} ${txt}`);
+        }
+
+        const dataText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(dataText);
+        } catch (e) {
+          console.error('Failed to parse JSON from response:', dataText);
+          throw new Error(`Invalid JSON response from server: ${dataText}`);
+        }
+        console.log('GET child details response:', data);
+
+        if (!data.success) {
+          document.getElementById("child-info").innerHTML = 
+            `<div class="empty-state"><p>No details found</p></div>`;
+          return;
+        }
+
+        const child = data.child;
+        window.currentChildData = child; // Store for modal access
+
+        // ✅ BASIC DETAILS
+        const parentEmail = child.parent_email || "Not provided";
+        const parentPhone = child.parent_phone || child.contact_number || "Not provided";
+        const registrationDate = child.created_at ? new Date(child.created_at).toLocaleDateString('en-GB') : "N/A";
+        const lastUpdated = child.updated_at ? new Date(child.updated_at).toLocaleString('en-GB') : "Not recorded";
+
+        const editParentContactBtn = role === "worker" ? `
+          <button onclick="openEditParentContactModal()" class="btn" style="margin-top: 20px; background: #667eea; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">
+            <i class="fas fa-edit"></i> Edit Parent Contact
+          </button>
+        ` : '';
+        
+        document.getElementById("child-info").innerHTML = `
+          <h3>${child.name || "Unnamed"}</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <strong><i class="fas fa-id-card"></i> Child ID</strong>
+              <span>${child.id}</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-birthday-cake"></i> Date of Birth</strong>
+              <span>${child.dob || "N/A"}</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-calendar-alt"></i> Age</strong>
+              <span>${calculateAge(child.dob)}</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-venus-mars"></i> Gender</strong>
+              <span>${child.gender || "N/A"}</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-user"></i> Parent / Guardian</strong>
+              <span>${child.parent_name || "N/A"}</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-envelope"></i> Parent Email</strong>
+              <span>${parentEmail}</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-phone"></i> Parent Contact</strong>
+              <span>${parentPhone}</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-clock"></i> Profile Created</strong>
+              <span>${registrationDate}</span>
+            </div>
+            <div class="info-item">
+              <strong><i class="fas fa-history"></i> Last Updated</strong>
+              <span>${lastUpdated}</span>
+            </div>
+          </div>
+          ${editParentContactBtn}
+        `;
+
+        // ✅ GROWTH INFO
+        const editHealthBtn = role === "worker" ? `
+          <button onclick="openEditHealthModal()" class="btn" style="margin-top: 20px; background: #667eea; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">
+            <i class="fas fa-edit"></i> Update Health Details
+          </button>
+        ` : '';
+        
+        document.getElementById("growth-info").innerHTML = `
+          <div class="growth-grid">
+            <div class="growth-item">
+              <i class="fas fa-birthday-cake"></i>
+              <span class="value">${calculateAge(child.dob)}</span>
+              <span class="label">Age</span>
+            </div>
+            <div class="growth-item">
+              <i class="fas fa-ruler-vertical"></i>
+              <span class="value">${child.height ? child.height + ' cm' : "N/A"}</span>
+              <span class="label">Height</span>
+            </div>
+            <div class="growth-item">
+              <i class="fas fa-weight"></i>
+              <span class="value">${child.weight ? child.weight + ' kg' : "N/A"}</span>
+              <span class="label">Weight</span>
+            </div>
+            <div class="growth-item">
+              <i class="fas fa-circle"></i>
+              <span class="value">${child.head_circumference ? child.head_circumference + ' cm' : "N/A"}</span>
+              <span class="label">Head Circumference</span>
+            </div>
+            <div class="growth-item">
+              <i class="fas fa-heart"></i>
+              <span class="value">${child.growth_status || "Healthy"}</span>
+              <span class="label">Growth Status</span>
+            </div>
+            <div class="growth-item" style="grid-column: span 2;">
+              <i class="fas fa-notes-medical"></i>
+              <span class="value" style="font-size: 1rem; line-height: 1.4; font-weight: 500;">${child.health_notes || "No additional health notes recorded."}</span>
+              <span class="label">Health Notes</span>
+            </div>
+          </div>
+          ${editHealthBtn}
+        `;
+
+        // ✅ VACCINATION RECORDS - Handle both parent and worker views
+        let up = [];
+        let hist = [];
+        let missed = [];
+        let overdue = [];
+        
+        if (role === "worker" && child.vaccinations) {
+          // Worker view - show all categories
+          up = child.vaccinations.upcoming || [];
+          hist = child.vaccinations.completed || [];
+          missed = child.vaccinations.missed || [];
+          overdue = child.vaccinations.overdue || [];
+       } else {
+  // Parent API returns completed, missed, overdue, upcoming
+  up = child.upcoming ?? [];
+  hist = child.completed ?? [];
+  missed = child.missed ?? [];
+  overdue = child.overdue ?? [];
+}
+
+        
+        // ✅ UPCOMING VACCINES
+        const upBox = document.getElementById("upcoming-vaccines");
+        upBox.innerHTML = "";
+
+        if (up.length === 0 && overdue.length === 0) {
+          upBox.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-check-circle"></i>
+              <h3>All Caught Up!</h3>
+              <p>No upcoming vaccines scheduled. Great job!</p>
+            </div>
+          `;
+        } else {
+          // Show overdue first
+          overdue.forEach(v => {
+            const daysText = v.days_until !== null && v.days_until !== undefined 
+              ? `${Math.abs(v.days_until)} day${Math.abs(v.days_until) !== 1 ? 's' : ''} overdue` 
+              : 'Overdue';
+            const updateBtnOverdue = role === "worker" ? `
+              <button onclick="openUpdateVaccineModal('${v.vaccine_name}', '${v.due_date}')" 
+                      class="btn" 
+                      style="margin-top: 10px; background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem;">
+                <i class="fas fa-edit"></i> Update Status
+              </button>
+            ` : '';
+
+            upBox.innerHTML += `
+              <div class="vaccine-item overdue">
+                <div class="vaccine-icon">
+                  <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="vaccine-content">
+                  <div class="vaccine-name">${v.vaccine_name}</div>
+                  <div class="vaccine-date">
+                    <i class="fas fa-calendar-times"></i> Due: ${v.due_date} (${daysText})
+                  </div>
+                  <span class="vaccine-status">OVERDUE</span>
+                  ${updateBtnOverdue}
+                </div>
+              </div>
+            `;
+          });
+          
+          // Then show upcoming
+          up.forEach(v => {
+            const statusClass = v.status === 'overdue' ? 'overdue' : 'pending';
+            const daysText = v.days_until !== null && v.days_until !== undefined 
+              ? `${v.days_until} day${v.days_until !== 1 ? 's' : ''} remaining` 
+              : v.status === 'overdue' ? 'Overdue' : 'Scheduled';
+            
+            const updateBtn = role === "worker" ? `
+              <button onclick="openUpdateVaccineModal('${v.vaccine_name}', '${v.due_date}')" 
+                      class="btn" 
+                      style="margin-top: 10px; background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem;">
+                <i class="fas fa-edit"></i> Update Status
+              </button>
+            ` : '';
+            
+            upBox.innerHTML += `
+              <div class="vaccine-item ${statusClass}">
+                <div class="vaccine-icon">
+                  <i class="fas fa-syringe"></i>
+                </div>
+                <div class="vaccine-content">
+                  <div class="vaccine-name">${v.vaccine_name}</div>
+                  <div class="vaccine-date">
+                    <i class="fas fa-calendar"></i> Due: ${v.due_date}
+                  </div>
+                  <span class="vaccine-status">${v.status.toUpperCase()}</span>
+                  ${v.days_until !== null && v.days_until !== undefined ? `<small style="display: block; margin-top: 5px; color: #64748b;"><i class="fas fa-clock"></i> ${daysText}</small>` : ''}
+                  ${updateBtn}
+                </div>
+              </div>
+            `;
+          });
+        }
+        
+        // ✅ MISSED VACCINES (for workers)
+        if (role === "worker" && missed.length > 0) {
+          const missedBox = document.getElementById("vaccine-history");
+          missedBox.innerHTML = `<h3 style="margin-bottom: 15px; color: #ef4444;"><i class="fas fa-exclamation-triangle"></i> Missed Vaccines</h3>`;
+          
+          missed.forEach(v => {
+            const updateBtnMissed = role === "worker" ? `
+              <button onclick="openUpdateVaccineModal('${v.vaccine_name}', '${v.due_date}')" 
+                      class="btn" 
+                      style="margin-top: 10px; background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem;">
+                <i class="fas fa-edit"></i> Update Status
+              </button>
+            ` : '';
+
+            missedBox.innerHTML += `
+              <div class="vaccine-item overdue">
+                <div class="vaccine-icon">
+                  <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="vaccine-content">
+                  <div class="vaccine-name">${v.vaccine_name}</div>
+                  <div class="vaccine-date">
+                    <i class="fas fa-calendar-times"></i> Due: ${v.due_date}
+                  </div>
+                  <span class="vaccine-status">MISSED</span>
+                  ${updateBtnMissed}
+                </div>
+              </div>
+            `;
+          });
+          
+          missedBox.innerHTML += `<h3 style="margin: 30px 0 15px 0; color: #10b981;"><i class="fas fa-check-circle"></i> Completed Vaccines</h3>`;
+        }
+
+        // ✅ HISTORY (Completed Vaccines)
+        const histBox = document.getElementById("vaccine-history");
+        if (role !== "worker" || missed.length === 0) {
+          histBox.innerHTML = "";
+        }
+
+        if (hist.length === 0) {
+          if (role !== "worker" || missed.length === 0) {
+            histBox.innerHTML = `
+              <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>No Vaccination History Yet</h3>
+                <p>Completed vaccines will appear here</p>
+              </div>
+            `;
+          }
+        } else {
+          hist.forEach(v => {
+            histBox.innerHTML += `
+              <div class="vaccine-item completed">
+                <div class="vaccine-icon">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="vaccine-content">
+                  <div class="vaccine-name">${v.vaccine_name}</div>
+                  <div class="vaccine-date">
+                    <i class="fas fa-calendar-check"></i> Taken on: ${v.date_taken}
+                  </div>
+                  <span class="vaccine-status">COMPLETED</span>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        // ✅ PREDICTION / SUMMARY
+        const completedCount = child.completed_count || 0;
+        const totalCount = child.total_vaccines || 0;
+        const missedCount = child.missed_count || 0;
+        const overdueCount = child.overdue_count || 0;
+        const completionRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+        
+        let predictionText = "";
+        if (role === "worker") {
+          predictionText = `Child's vaccination status summary: `;
+          if (completionRate >= 80 && missedCount === 0 && overdueCount === 0) {
+            predictionText += "Excellent! All vaccinations are up to date.";
+          } else if (missedCount > 0 || overdueCount > 0) {
+            predictionText += `⚠️ Attention needed: ${missedCount} missed and ${overdueCount} overdue vaccination${(missedCount + overdueCount) > 1 ? 's' : ''}.`;
+          } else {
+            predictionText += "Good progress. Ensure all scheduled vaccinations are completed on time.";
+          }
+        } else {
+          predictionText = "Your child's vaccination progress looks good! ";
+          if (completionRate >= 80) {
+            predictionText += "Excellent! Your child is well-protected. Keep up the great work!";
+          } else if (completionRate >= 50) {
+            predictionText += "Good progress! Make sure to complete all scheduled vaccinations for optimal protection.";
+          } else {
+            predictionText += "Please ensure all scheduled vaccinations are completed on time for your child's health and safety.";
+          }
+        }
+        
+        // Try to fetch server-side heuristic prediction for richer insights
+        let serverPrediction = null;
+        try {
+          const pres = await fetch(`${API_BASE}/workers/children/${child.id}/predict`, {
+            headers: { "Authorization": "Bearer " + token }
+          });
+          if (pres.ok) {
+            const pjson = await pres.json();
+            if (pjson && pjson.success && pjson.prediction) serverPrediction = pjson.prediction;
+          } else {
+            console.log('AI prediction fetch returned non-OK', pres.status);
+          }
+        } catch (e) {
+          console.log('AI prediction fetch failed', e);
+        }
+
+        // Build prediction card with vaccination summary + server prediction (if available)
+        let serverHtml = '';
+        if (serverPrediction) {
+          serverHtml += `<div style="margin-top:12px; padding:12px; background: rgba(255,255,255,0.06); border-radius:10px;">
+            <strong style="display:block; margin-bottom:6px;">AI Insights:</strong>`;
+          if (serverPrediction.summary) {
+            serverHtml += `<div style="margin-bottom:8px;">${escapeHtml(serverPrediction.summary)}</div>`;
+          }
+          if (serverPrediction.risks && serverPrediction.risks.length > 0) {
+            serverHtml += `<ul style="margin:0; padding-left:18px;">`;
+            serverPrediction.risks.forEach(r => {
+              serverHtml += `<li style="margin-bottom:8px;"><strong>${escapeHtml(r.name)}</strong> (${escapeHtml(r.confidence)}) - ${escapeHtml(r.reason || '')}<br><small>${escapeHtml(r.advice || '')}</small></li>`;
+            });
+            serverHtml += `</ul>`;
+          }
+          if (serverPrediction.notes && serverPrediction.notes.length) {
+            serverHtml += `<div style="margin-top:8px; font-size:0.95rem; color:#f8fafc">Notes: ${escapeHtml(serverPrediction.notes.join(' | '))}</div>`;
+          }
+          serverHtml += `</div>`;
+        }
+
+        document.getElementById("prediction").innerHTML = `
+          <div class="prediction-content">
+            <div class="prediction-icon">
+              <i class="fas fa-brain"></i>
+            </div>
+            <div class="prediction-text">
+              <strong>Vaccination Progress: ${completionRate}%</strong><br>
+              ${predictionText}
+              ${role === "worker" ? `
+                <br><br>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px;">
+                  <div><i class="fas fa-check-circle"></i> Completed: ${completedCount}/${totalCount}</div>
+                  <div><i class="fas fa-clock"></i> Upcoming: ${child.upcoming_count || 0}</div>
+                  ${missedCount > 0 ? `<div style="color: #ef4444;"><i class="fas fa-times-circle"></i> Missed: ${missedCount}</div>` : ''}
+                  ${overdueCount > 0 ? `<div style="color: #f59e0b;"><i class="fas fa-exclamation-triangle"></i> Overdue: ${overdueCount}</div>` : ''}
+                </div>
+              ` : `
+                ${child.pending_count > 0 ? `<br><br><i class="fas fa-info-circle"></i> You have ${child.pending_count} upcoming vaccination${child.pending_count > 1 ? 's' : ''} scheduled.` : ''}
+              `}
+              ${serverHtml}
+            </div>
+          </div>
+        `;
+
+      } catch (err) {
+        console.error('Error in loadChildDetails:', err);
+        alert("Error loading data: " + (err.message || err));
+      }
+    }
+
+    loadChildDetails();
+
+    // Functions for editing health details
+    function openEditHealthModal() {
+      document.getElementById("editHealthModal").style.display = "flex";
+      // Pre-fill current values if available
+      const child = window.currentChildData;
+      if (child) {
+        document.getElementById("editHeight").value = child.height || "";
+        document.getElementById("editWeight").value = child.weight || "";
+        document.getElementById("editGrowthStatus").value = child.growth_status || "Healthy";
+      }
+    }
+
+    function closeEditHealthModal() {
+      document.getElementById("editHealthModal").style.display = "none";
+    }
+
+    async function saveHealthDetails(event) {
+      event.preventDefault();
+      const height = document.getElementById("editHeight").value;
+      const weight = document.getElementById("editWeight").value;
+      const growthStatus = document.getElementById("editGrowthStatus").value;
+
+      const data = {};
+      if (height) data.height = parseFloat(height);
+      if (weight) data.weight = parseFloat(weight);
+      if (growthStatus) data.growth_status = growthStatus;
+
+      try {
+        const res = await fetch(`${API_BASE}/workers/children/${childId}/health`, {
+          method: "PUT",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (!res.ok) {
+          const txt = await res.text().catch(() => res.statusText || '');
+          throw new Error(`Failed to save health details: ${res.status} ${txt}`);
+        }
+
+        const result = await res.json();
+        if (result.success) {
+          localStorage.setItem("children_refresh_required", "true");
+          alert("✅ Health details updated successfully!");
+          closeEditHealthModal();
+          loadChildDetails(); // Reload to show updated data
+        } else {
+          alert("❌ " + (result.message || "Failed to update"));
+        }
+      } catch (error) {
+        alert("❌ Error updating health details");
+        console.error(error);
+      }
+    }
+
+    // Functions for Parent Contact Modal
+    function openEditParentContactModal() {
+      console.log("Opening parent contact modal");
+      document.getElementById("editParentContactModal").style.display = "flex";
+      // Clear messages
+      document.getElementById("parentContactError").style.display = "none";
+      document.getElementById("parentContactSuccess").style.display = "none";
+      // Pre-fill current values if available
+      const child = window.currentChildData;
+      if (child) {
+        document.getElementById("editParentEmail").value = child.parent_email || "";
+        document.getElementById("editParentPhone").value = child.parent_phone || child.contact_number || "";
+        console.log("Pre-filled parent email:", child.parent_email);
+        console.log("Pre-filled parent phone:", child.parent_phone || child.contact_number);
+      }
+    }
+
+    function closeEditParentContactModal() {
+      document.getElementById("editParentContactModal").style.display = "none";
+    }
+
+    // Functions for Personal Details Modal
+    async function saveParentContact(event) {
+      event.preventDefault();
+      console.log("saveParentContact called");
+      const email = document.getElementById("editParentEmail").value.trim();
+      const phone = document.getElementById("editParentPhone").value.trim();
+      
+      console.log("Email:", email);
+      console.log("Phone:", phone);
+      console.log("childId:", childId);
+      console.log("API_BASE:", API_BASE);
+      
+      const errorEl = document.getElementById("parentContactError");
+      const successEl = document.getElementById("parentContactSuccess");
+      
+      // Clear messages
+      errorEl.style.display = "none";
+      successEl.style.display = "none";
+
+      // Validate at least one field is provided
+      if (!email && !phone) {
+        errorEl.textContent = "Please provide at least email or phone number";
+        errorEl.style.display = "block";
+        return;
+      }
+
+      // Basic email validation if provided
+      if (email && !email.includes("@")) {
+        errorEl.textContent = "Invalid email format";
+        errorEl.style.display = "block";
+        return;
+      }
+
+      // Basic phone validation if provided
+      if (phone && phone.length < 10) {
+        errorEl.textContent = "Phone number must be at least 10 characters";
+        errorEl.style.display = "block";
+        return;
+      }
+
+      const data = {};
+      if (email) data.email = email;
+      if (phone) data.phone = phone;
+
+      console.log("Sending data:", data);
+
+      try {
+        const url = `${API_BASE}/workers/children/${childId}/parent-contact`;
+        console.log("Request URL:", url);
+        
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+
+        console.log("Response status:", res.status);
+        
+        if (!res.ok) {
+          const txt = await res.text().catch(() => res.statusText || '');
+          console.error("Error response:", txt);
+          throw new Error(`Failed to save parent contact: ${res.status} ${txt}`);
+        }
+
+        const result = await res.json();
+        console.log("Result:", result);
+        
+        if (result.success) {
+          successEl.textContent = "✅ Parent contact updated successfully!";
+          successEl.style.display = "block";
+          localStorage.setItem("children_refresh_required", "true");
+          setTimeout(() => {
+            closeEditParentContactModal();
+            loadChildDetails(); // Reload to show updated data
+          }, 1500);
+        } else {
+          errorEl.textContent = "❌ " + (result.message || "Failed to update");
+          errorEl.style.display = "block";
+        }
+      } catch (error) {
+        errorEl.textContent = "❌ Error updating parent contact: " + error.message;
+        errorEl.style.display = "block";
+        console.error(error);
+      }
+    }
+
+    // Functions for updating vaccination status
+    function openUpdateVaccineModal(vaccineName, dueDate) {
+      document.getElementById("updateVaccineModal").style.display = "flex";
+      document.getElementById("modalVaccineName").value = vaccineName;
+      document.getElementById("modalVaccineNameDisplay").value = vaccineName;
+      document.getElementById("modalVaccineStatus").value = "completed";
+      // Pre-fill date: prefer dueDate if provided (useful when updating overdue/missed vaccines)
+      try {
+        const dateEl = document.getElementById("modalDateGiven");
+        if (dueDate) {
+          const d = new Date(dueDate);
+          if (!isNaN(d.getTime())) {
+            dateEl.value = d.toISOString().split('T')[0];
+          } else {
+            dateEl.value = new Date().toISOString().split('T')[0];
+          }
+        } else {
+          dateEl.value = new Date().toISOString().split('T')[0];
+        }
+      } catch (e) {
+        document.getElementById("modalDateGiven").value = new Date().toISOString().split('T')[0];
+      }
+      // date visibility is handled by a single listener registered once
+    }
+
+    function closeUpdateVaccineModal() {
+      document.getElementById("updateVaccineModal").style.display = "none";
+    }
+
+    async function saveVaccineStatus(event) {
+      event.preventDefault();
+      const vaccineName = document.getElementById("modalVaccineName").value;
+      const status = document.getElementById("modalVaccineStatus").value;
+      const dateGiven = document.getElementById("modalDateGiven").value;
+
+      const data = {
+        vaccine_name: vaccineName,
+        status: status
+      };
+
+      if (status !== "missed" && dateGiven) {
+        data.date_given = dateGiven;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/workers/children/${childId}/vaccination`, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (!res.ok) {
+          const txt = await res.text().catch(() => res.statusText || '');
+          throw new Error(`Failed to save vaccination status: ${res.status} ${txt}`);
+        }
+
+        const result = await res.json();
+        if (result.success) {
+          localStorage.setItem("children_refresh_required", "true");
+          alert("✅ Vaccination status updated successfully!");
+          closeUpdateVaccineModal();
+          loadChildDetails(); // Reload to show updated data
+        } else {
+          alert("❌ " + (result.message || "Failed to update"));
+        }
+      } catch (error) {
+        alert("❌ Error updating vaccination status");
+        console.error(error);
+      }
+    }
+
+    // Store child data globally for modal access
+    window.currentChildData = null;
+
+    // Register single change listener for vaccine status select to toggle date field
+    (function registerModalVaccineStatusListener(){
+      const modalStatusEl = document.getElementById("modalVaccineStatus");
+      if (!modalStatusEl) return;
+      modalStatusEl.addEventListener("change", function() {
+        const dateContainer = document.getElementById("dateGivenContainer");
+        if (!dateContainer) return;
+        if (this.value === "missed") {
+          dateContainer.style.display = "none";
+          const dateEl = document.getElementById("modalDateGiven");
+          if (dateEl) dateEl.removeAttribute("required");
+        } else {
+          dateContainer.style.display = "block";
+          const dateEl = document.getElementById("modalDateGiven");
+          if (dateEl) dateEl.setAttribute("required", "required");
+        }
+      });
+    })();
+
+    // Functions for monthly growth records
+    async function loadGrowthRecords() {
+      try {
+        const apiEndpoint = role === "worker" 
+          ? `${API_BASE}/workers/children/${childId}/growth`
+          : `${API_BASE}/parents/children/${childId}/growth`;
+        
+        const res = await fetch(apiEndpoint, {
+          headers: { 
+            "Authorization": "Bearer " + token 
+          }
+        });
+
+        if (!res.ok) {
+          const txt = await res.text().catch(() => res.statusText || '');
+          throw new Error(`Failed to load growth records: ${res.status} ${txt}`);
+        }
+
+        const data = await res.json();
+        const records = data.records || [];
+        
+        const addRecordBtn = role === "worker" ? `
+          <button onclick="openAddGrowthRecordModal()" class="btn" style="margin-bottom: 20px; background: #10b981; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">
+            <i class="fas fa-plus-circle"></i> Add Monthly Growth Record
+          </button>
+        ` : '';
+        
+        if (records.length === 0) {
+          document.getElementById("growth-records").innerHTML = `
+            ${addRecordBtn}
+            <div class="empty-state">
+              <i class="fas fa-chart-line"></i>
+              <h3>No Growth Records Yet</h3>
+              <p>${role === "worker" ? "Add monthly growth records to track the child's development over time." : "Growth records will appear here once added by your Anganwadi worker."}</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Sort records by date (newest first)
+        records.sort((a, b) => new Date(b.record_date) - new Date(a.record_date));
+
+        let recordsHTML = addRecordBtn + `
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                  <th style="padding: 12px; text-align: left; font-weight: 600; color: #1e293b;">Date</th>
+                  <th style="padding: 12px; text-align: left; font-weight: 600; color: #1e293b;">Height (cm)</th>
+                  <th style="padding: 12px; text-align: left; font-weight: 600; color: #1e293b;">Weight (kg)</th>
+                  <th style="padding: 12px; text-align: left; font-weight: 600; color: #1e293b;">Head Circ. (cm)</th>
+                  <th style="padding: 12px; text-align: left; font-weight: 600; color: #1e293b;">BMI</th>
+                  <th style="padding: 12px; text-align: left; font-weight: 600; color: #1e293b;">Status</th>
+                  <th style="padding: 12px; text-align: left; font-weight: 600; color: #1e293b;">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+        `;
+
+        records.forEach((record, index) => {
+          const date = new Date(record.record_date).toLocaleDateString('en-GB', { 
+            day: 'numeric', 
+            month: 'short', 
+            year: 'numeric' 
+          });
+          
+          const rowStyle = index % 2 === 0 ? "background: #ffffff;" : "background: #f8fafc;";
+          
+          recordsHTML += `
+            <tr style="${rowStyle} border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 12px; color: #1e293b;">${date}</td>
+              <td style="padding: 12px; color: #64748b;">${record.height || "—"}</td>
+              <td style="padding: 12px; color: #64748b;">${record.weight || "—"}</td>
+              <td style="padding: 12px; color: #64748b;">${record.head_circumference || "—"}</td>
+              <td style="padding: 12px; color: #64748b;">${record.bmi || "—"}</td>
+              <td style="padding: 12px;">
+                <span style="padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; background: ${record.growth_status === 'Healthy' ? '#d1fae5' : record.growth_status === 'Underweight' ? '#fee2e2' : '#fef3c7'}; color: ${record.growth_status === 'Healthy' ? '#065f46' : record.growth_status === 'Underweight' ? '#991b1b' : '#92400e'};">
+                  ${record.growth_status || "—"}
+                </span>
+              </td>
+              <td style="padding: 12px; color: #64748b; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${record.notes || ''}">${record.notes || "—"}</td>
+            </tr>
+          `;
+        });
+
+        recordsHTML += `
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        document.getElementById("growth-records").innerHTML = recordsHTML;
+      } catch (error) {
+        console.error("Error loading growth records:", error);
+        document.getElementById("growth-records").innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-circle"></i>
+            <h3>Error Loading Records</h3>
+            <p>Could not load growth records. Please try again later.</p>
+          </div>
+        `;
+      }
+    }
+
+    function openAddGrowthRecordModal() {
+      document.getElementById("addGrowthRecordModal").style.display = "flex";
+      // Set default date to today
+      document.getElementById("growthRecordDate").value = new Date().toISOString().split('T')[0];
+      // Pre-fill with current values if available
+      const child = window.currentChildData;
+      if (child) {
+        if (child.height) document.getElementById("growthHeight").value = child.height;
+        if (child.weight) document.getElementById("growthWeight").value = child.weight;
+        if (child.growth_status) document.getElementById("growthStatusSelect").value = child.growth_status;
+      }
+    }
+
+    function closeAddGrowthRecordModal() {
+      document.getElementById("addGrowthRecordModal").style.display = "none";
+      document.getElementById("growthRecordForm").reset();
+    }
+
+    async function saveGrowthRecord(event) {
+      event.preventDefault();
+      
+      const recordDate = document.getElementById("growthRecordDate").value;
+      const height = document.getElementById("growthHeight").value;
+      const weight = document.getElementById("growthWeight").value;
+      const headCirc = document.getElementById("growthHeadCirc").value;
+      const growthStatus = document.getElementById("growthStatusSelect").value;
+      const notes = document.getElementById("growthNotes").value;
+
+      if (!recordDate) {
+        alert("Please select a record date");
+        return;
+      }
+
+      const data = {
+        record_date: recordDate
+      };
+
+      if (height) data.height = parseFloat(height);
+      if (weight) data.weight = parseFloat(weight);
+      if (headCirc) data.head_circumference = parseFloat(headCirc);
+      if (growthStatus) data.growth_status = growthStatus;
+      if (notes) data.notes = notes;
+
+      try {
+        const res = await fetch(`${API_BASE}/workers/children/${childId}/growth`, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (!res.ok) {
+          const txt = await res.text().catch(() => res.statusText || '');
+          throw new Error(`Failed to save growth record: ${res.status} ${txt}`);
+        }
+
+        const result = await res.json();
+        if (result.success) {
+          localStorage.setItem("children_refresh_required", "true");
+          alert("✅ Monthly growth record added successfully!");
+          closeAddGrowthRecordModal();
+          loadGrowthRecords(); // Reload records
+          loadChildDetails(); // Reload child details to update current values
+        } else {
+          alert("❌ " + (result.message || "Failed to add growth record"));
+        }
+      } catch (error) {
+        alert("❌ Error adding growth record");
+        console.error(error);
+      }
+    }
+
+    loadGrowthRecords();
+  </script>
+
+</body>
+</html>

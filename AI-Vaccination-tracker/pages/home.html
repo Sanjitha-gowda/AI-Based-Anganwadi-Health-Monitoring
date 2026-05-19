@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChotaSuraksha - Home</title>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Enhanced Home Page Styles */
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .home-hero {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+      padding: 80px 20px;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .home-hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: float 20s infinite linear;
+    }
+    
+    @keyframes float {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+    
+    .home-hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .home-hero h1 {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+      animation: fadeInUp 0.8s ease-out;
+    }
+    
+    .home-hero p {
+      font-size: 1.3rem;
+      margin-bottom: 30px;
+      opacity: 0.95;
+      animation: fadeInUp 1s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+      animation: fadeInUp 1.2s ease-out;
+    }
+    
+    .hero-stat {
+      text-align: center;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      padding: 20px 30px;
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: transform 0.3s, background 0.3s;
+    }
+    
+    .hero-stat:hover {
+      transform: translateY(-5px);
+      background: rgba(255,255,255,0.25);
+    }
+    
+    .hero-stat-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+    
+    .hero-stat-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    
+    .home-content {
+      background: #f8f9fa;
+      padding: 60px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    .section-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    
+    .section-header h2 {
+      font-size: 2.5rem;
+      color: #1e293b;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+    
+    .section-header p {
+      font-size: 1.1rem;
+      color: #64748b;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .children-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 30px;
+      margin-bottom: 60px;
+    }
+    
+    .child-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .child-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .child-card-header {
+      padding: 30px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .child-avatar {
+      width: 70px;
+      height: 70px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      backdrop-filter: blur(10px);
+    }
+    
+    .child-info h3 {
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+    }
+    
+    .child-card-body {
+      padding: 25px;
+    }
+    
+    .info-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+    
+    .info-row i {
+      font-size: 1.5rem;
+      color: #667eea;
+      margin-top: 5px;
+    }
+    
+    .info-row .label {
+      display: block;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 5px;
+    }
+    
+    .info-row .value {
+      display: block;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+    
+    .child-card-footer {
+      padding: 20px 25px;
+      background: #f8f9fa;
+      border-top: 1px solid #e2e8f0;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: none;
+      cursor: pointer;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-top: 40px;
+    }
+    
+    .stat-card {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: fadeInUp 0.8s ease-out;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    }
+    
+    .stat-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+    }
+    
+    .stat-primary .stat-icon {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .stat-success .stat-icon {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    
+    .stat-warning .stat-icon {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    
+    .stat-info .stat-icon {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+    
+    .stat-content h3 {
+      font-size: 1.3rem;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+    
+    .stat-content p {
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+    
+    footer {
+      background: #1e293b;
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+      margin-top: 60px;
+    }
+    
+    @media (max-width: 768px) {
+      .home-hero h1 {
+        font-size: 2.5rem;
+      }
+      
+      .home-hero p {
+        font-size: 1.1rem;
+      }
+      
+      .children-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .hero-stats {
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <img src="../assests/round.png" alt="Logo" class="logo-img">
+        <span>ChotaSuraksha</span>
+      </div>
+      <div class="nav-links">
+        <a href="home.html" class="active"><i class="fas fa-home"></i> Home</a>
+        <a href="parent-dashboard.html" id="parentDash" style="display:none;"><i class="fas fa-dashboard"></i> Parent Dashboard</a>
+        <a href="anganwadi-dashboard.html" id="workerDash" style="display:none;"><i class="fas fa-user-md"></i> Anganwadi Dashboard</a>
+        <a href="vaccine-schedule.html"><i class="fas fa-calendar-alt"></i> Schedule</a>
+        <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="help.html"><i class="fas fa-question-circle"></i> Help</a>
+        <a href="logout.html" class="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Enhanced Hero Section -->
+  <div class="home-hero">
+    <div class="home-hero-content">
+      <h1>Welcome to ChotaSuraksha 👶</h1>
+      <p>Your trusted partner in child healthcare. Track vaccinations, monitor growth, and ensure your child's healthy future.</p>
+      
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-number">8</span>
+          <span class="hero-stat-label">Essential Vaccines</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-number">24/7</span>
+          <span class="hero-stat-label">Smart Reminders</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-number">100%</span>
+          <span class="hero-stat-label">Secure & Safe</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-content">
+
+    <!-- Quick Access Cards -->
+    <div class="section-header">
+      <h2><i class="fas fa-rocket"></i> Quick Access</h2>
+      <p>Navigate to your dashboard and manage your child's health records with ease</p>
+    </div>
+
+    <div class="children-grid">
+      <!-- Parent Access Card -->
+      <div class="child-card" id="parent-section" style="display:none;">
+        <div class="child-card-header header-primary">
+          <div class="child-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="child-info">
+            <h3>Parent Dashboard</h3>
+            <p class="child-age">Manage your children</p>
+          </div>
+        </div>
+        <div class="child-card-body">
+          <div class="info-row">
+            <i class="fas fa-baby"></i>
+            <div>
+              <span class="label">Features</span>
+              <span class="value">View vaccination records, schedules, and growth charts</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <i class="fas fa-bell"></i>
+            <div>
+              <span class="label">Notifications</span>
+              <span class="value">Get timely reminders for upcoming vaccines</span>
+            </div>
+          </div>
+        </div>
+        <div class="child-card-footer">
+          <a href="parent-dashboard.html" class="btn btn-primary btn-block">
+            <i class="fas fa-arrow-right"></i> Go to Parent Dashboard
+          </a>
+        </div>
+      </div>
+
+      <!-- Worker Access Card -->
+      <div class="child-card" id="worker-section" style="display:none;">
+        <div class="child-card-header header-accent">
+          <div class="child-avatar">
+            <i class="fas fa-user-md"></i>
+          </div>
+          <div class="child-info">
+            <h3>Anganwadi Dashboard</h3>
+            <p class="child-age">Manage children records</p>
+          </div>
+        </div>
+        <div class="child-card-body">
+          <div class="info-row">
+            <i class="fas fa-clipboard-list"></i>
+            <div>
+              <span class="label">Features</span>
+              <span class="value">Manage vaccination records and monitor health</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <i class="fas fa-chart-line"></i>
+            <div>
+              <span class="label">Analytics</span>
+              <span class="value">Track vaccination coverage and statistics</span>
+            </div>
+          </div>
+        </div>
+        <div class="child-card-footer">
+          <a href="anganwadi-dashboard.html" class="btn btn-primary btn-block">
+            <i class="fas fa-arrow-right"></i> Go to Worker Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="section-header" style="margin-top: 80px;">
+      <h2><i class="fas fa-star"></i> Key Features</h2>
+      <p>Everything you need to keep your child healthy and protected</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card stat-primary">
+        <div class="stat-icon">
+          <i class="fas fa-syringe"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Vaccine Tracking</h3>
+          <p>Complete vaccination schedule tracking</p>
+        </div>
+      </div>
+      <div class="stat-card stat-success">
+        <div class="stat-icon">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Smart Reminders</h3>
+          <p>Never miss an important vaccination</p>
+        </div>
+      </div>
+      <div class="stat-card stat-warning">
+        <div class="stat-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Growth Charts</h3>
+          <p>Monitor your child's growth progress</p>
+        </div>
+      </div>
+      <div class="stat-card stat-info">
+        <div class="stat-icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="stat-content">
+          <h3>Health Records</h3>
+          <p>Secure and accessible health records</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <p style="margin-bottom: 10px;">&copy; 2025 ChotaSuraksha. All rights reserved.</p>
+      <p style="opacity: 0.8; font-size: 0.9rem;">Protecting children's health, one vaccination at a time 💙</p>
+    </div>
+  </footer>
+
+  <script>
+    // ✅ ROLE-BASED UI CONTROL
+    const role = localStorage.getItem("role");
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    if (role === "parent") {
+      document.getElementById("parent-section").style.display = "block";
+      document.getElementById("parentDash").style.display = "inline-flex";
+    }
+    else if (role === "worker") {
+      document.getElementById("worker-section").style.display = "block";
+      document.getElementById("workerDash").style.display = "inline-flex";
+    }
+    else {
+      window.location.href = "login.html";
+    }
+  </script>
+
+</body>
+
+</html>
