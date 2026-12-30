@@ -128,7 +128,9 @@ Through this project, we gained knowledge in:
 
 ## Contributors
 
-- Srujana M, Yamuna Bai S, Sanjitha Gowda L
+Sanjitha Gowda L,
+Srujana M, 
+Yamuna Bai S
 
 ---
 
@@ -142,4 +144,4 @@ This project is developed for educational and academic purposes.
 
 Repository Link:
 
-https://github.com/Srujana1712/AI-Based-Anganwadi-Health-Monitoring
+https://github.com/Sanjitha-gowda/AI-Based-Anganwadi-Health-Monitoring.git
